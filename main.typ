@@ -1,53 +1,63 @@
 #import "template/if-thesis.typ": if-thesis, appendix
 
 #show: if-thesis.with(
-  title: "<JUDUL TUGAS AKHIR>",
-  title-en: "<ENGLISH THESIS TITLE>",
-  author: "<NAMA MAHASISWA>",
-  nim: "135XXXXX",
-  advisor1: "<Nama Pembimbing I, Gelar>",
-  nip1: "<NIP Pembimbing I>",
-  advisor2: none, // Isi dengan "<Nama Pembimbing II, Gelar>" jika ada
-  nip2: none,    // Isi dengan "<NIP Pembimbing II>" jika ada
-  date: "<Tanggal Pengesahan>",
-  month-year: "<Bulan Tahun>",
-  abstract-id: [
-    Tuliskan ringkasan abstrak bahasa Indonesia di sini. Abstrak memuat permasalahan yang dikaji, metode/teknik keinformatikaan yang digunakan untuk menyelesaikan masalah, hasil yang dicapai, dan kesimpulan. Panjang abstrak maksimal 300 kata dan ditulis dalam satu spasi.
-  ],
-  keywords-id: ("Kata Kunci 1", "Kata Kunci 2", "Kata Kunci 3"),
-  abstract-en: [
-    Write the English abstract here. It summarizes the research problem, methodology, key findings, and conclusions. Maximum 300 words, single-spaced.
-  ],
-  keywords-en: ("Keyword 1", "Keyword 2", "Keyword 3"),
-  preface: [
-    Puji dan syukur dipanjatkan ke hadirat Tuhan Yang Maha Esa atas berkat dan rahmat-Nya sehingga Laporan Tugas Akhir ini dapat diselesaikan. Penulis mengucapkan terima kasih yang sebesar-besarnya kepada:
-    + Dosen Pembimbing yang telah memberikan bimbingan, arahan, dan masukan berharga.
-    + Para dosen dan staf pengajar Program Studi Sarjana Teknik Informatika STEI ITB.
-    + Rekan-rekan mahasiswa dan seluruh pihak yang telah mendukung pelaksanaan tugas akhir ini.
-  ],
+  title: [PENYEMBUNYIAN INFORMASI RAHASIA DENGAN _COVERLESS IMAGE STEGANOGRAPHY_ MELALUI PEMBANGKITAN CITRA KARAKTER ANIME DENGAN _LATENT DIFFUSION MODEL_],
+  author: "FAJAR KURNIAWAN",
+  nim: "13523027",
+  advisor1: "Prof. Dr. Ir. Rinaldi, M.T.",
+  nip1: "196512101994021001",
+  advisor2: none,
+  nip2: none,
+  date: "<tanggal>",
+  month-year: "<Bulan> <Tahun>",
   glossary: [
     #table(
-      columns: (2.5cm, 1fr),
+      columns: (3.2cm, 1fr),
       align: (left, left),
+      stroke: 0.5pt + gray,
+      inset: 6pt,
       table.header([*Singkatan*], [*Keterangan*]),
-      [AI], [Artificial Intelligence (Kecerdasan Buatan)],
-      [API], [Application Programming Interface],
-      [ITB], [Institut Teknologi Bandung],
-      [STEI], [Sekolah Teknik Elektro dan Informatika],
-      [TA], [Tugas Akhir],
+      [ACGAN], [_Auxiliary Classifier Generative Adversarial Network_],
+      [ASCII], [_American Standard Code for Information Interchange_],
+      [BCE], [_Binary Cross-Entropy_],
+      [BER], [_Bit Error Rate_],
+      [CGAN], [_Conditional Generative Adversarial Network_],
+      [CIH], [_Coverless Information Hiding_],
+      [CIS], [_Coverless Image Steganography_],
+      [CLIP], [_Contrastive Language-Image Pre-training_],
+      [CNN], [_Convolutional Neural Network_],
+      [DCT], [_Discrete Cosine Transform_],
+      [DDPM], [_Denoising Diffusion Probabilistic Model_],
+      [GAN], [_Generative Adversarial Network_],
+      [LDA], [_Latent Dirichlet Allocation_],
+      [LDM], [_Latent Diffusion Model_],
+      [LSB], [_Least Significant Bit_],
+      [LSTM], [_Long Short-Term Memory_],
+      [MSE], [_Mean Squared Error_],
+      [MSSIM], [_Mean Structural Similarity Index_],
+      [PRNG], [_Pseudo-Random Number Generator_],
+      [ReLU], [_Rectified Linear Unit_],
+      [ResNet], [_Residual Network_],
+      [RNN], [_Recurrent Neural Network_],
+      [SMD], [_Sum of Modulus of gray Difference_],
+      [SRGAN], [_Super-Resolution Generative Adversarial Network_],
+      [SSIM], [_Structural Similarity Index_],
+      [T2I], [_Text-to-Image_],
+      [VAE], [_Variational Autoencoder_],
+      [ViT], [_Vision Transformer_],
     )
   ],
+  terms: none,
 )
 
 // ==========================================
-// DAFTAR BAB ISI LAPORAN TEKNIK INFORMATIKA
+// DAFTAR BAB PROPOSAL TUGAS AKHIR (IF4091)
 // ==========================================
 
 #include "chapters/01-pendahuluan.typ"
-#include "chapters/02-studi-literatur.typ"
-#include "chapters/03-analisis-perancangan.typ"
-#include "chapters/04-implementasi-evaluasi.typ"
-#include "chapters/05-kesimpulan-saran.typ"
+#include "chapters/02-kajian-pustaka.typ"
+#include "chapters/03-analisis-solusi.typ"
+#include "chapters/04-rencana-pelaksanaan.typ"
 
 // ==========================================
 // DAFTAR PUSTAKA

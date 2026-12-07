@@ -1,0 +1,222 @@
+= KAJIAN PUSTAKA
+
+== Steganografi Citra
+
+Steganografi citra (_image steganography_) adalah teknik penyembunyian informasi rahasia ke dalam suatu media citra sehingga keberadaan informasi tersebut tidak terdeteksi oleh pihak yang tidak berwenang @marvel1999spread. Dalam steganografi konvensional, pengirim menyisipkan pesan rahasia ke dalam citra pembawa (_carrier image_ atau _cover image_) untuk menghasilkan citra _stego_ (_stego image_) yang kemudian ditransmisikan kepada penerima @rehman2024coverless. Di sisi penerima, pesan rahasia diekstraksi dari citra _stego_ untuk memulihkan informasi asli. Mekanisme penyamaran ini bertujuan menjaga kerahasiaan komunikasi agar tidak memicu kecurigaan selama proses transmisi di saluran publik.
+
+Metode steganografi tradisional umumnya memodifikasi redundansi spasial atau frekuensi pada citra pembawa berdasarkan aturan penyisipan yang telah disepakati, seperti _Least Significant Bit_ (LSB) atau manipulasi koefisien frekuensi @cao2020coverless. Meskipun perubahan tersebut dirancang agar tidak kasatmata, modifikasi langsung pada citra pembawa akan meninggalkan jejak statistik atau artefak distorsi. Kelemahan mendasar ini menyebabkan citra _stego_ hasil modifikasi rentan dideteksi oleh algoritma steganalisis modern berbasis _artificial neural network_ @xu2016xunet, melalui analisis statistik, maupun melalui pengamatan visual @rehman2024coverless.
+
+== _Coverless Image Steganography_ (CIS)
+
+_Coverless Image Steganography_ (CIS) atau _Coverless Information Hiding_ (CIH) merupakan teknik penyembunyian informasi yang tidak melakukan modifikasi terhadap citra pembawa. Istilah _coverless_ bukan berarti pesan dikirim tanpa media citra, melainkan tidak digunakannya citra sampul eksternal yang dimodifikasi untuk menampung pesan @zhou2015coverless. Karena tidak mengalami proses penyisipan bit, citra _stego_ pada CIS bebas dari jejak modifikasi statistik yang menjadi sasaran algoritma steganalisis konvensional.
+
+Konsep CIS pertama kali diperkenalkan melalui pendekatan berbasis pencarian (_retrieval-based_), yaitu dengan memetakan segmen bit informasi rahasia ke nilai _hash_ dari sekumpulan citra di dalam basis data @zhou2015coverless. Untuk meningkatkan ketahanan terhadap kompresi serta menjaga koherensi visual antarcitra yang dikirimkan, #cite(<zhang2018dct>, form: "prose") mengembangkan metode CIS berbasis _Discrete Cosine Transform_ (DCT) dan klasifikasi _Latent Dirichlet Allocation_ (LDA) sehingga kumpulan citra yang dipilih memiliki tema semantik yang seragam. Ilustrasi mekanisme CIS berbasis pencarian tersebut ditunjukkan pada @fig-retrieval-cis.
+
+#figure(
+  image("../assets/gambar-2-1-retrieval-cis.png", width: 85%),
+  caption: [_Retrieval-based_ CIS @zhou2015coverless],
+) <fig-retrieval-cis>
+
+Meskipun efektif menghindari modifikasi piksel, pendekatan CIS berbasis pencarian citra memiliki dua keterbatasan utama. Pertama, sistem memerlukan basis data citra berskala sangat besar pada tahap persiapan untuk menjamin ketersediaan kombinasi nilai _hash_ yang cocok dengan pesan rahasia. Kedua, kapasitas penyembunyian (_payload capacity_) per citra sangat rendah sehingga pengiriman pesan berukuran sedang membutuhkan transmisi ratusan hingga ribuan citra sekaligus @cao2020coverless @rehman2024coverless. Keterbatasan tersebut mendorong perkembangan CIS menuju pendekatan berbasis pembangkitan citra (_generation-based_) yang memanfaatkan model kecerdasan buatan generatif. Dalam skema _generation-based_, informasi rahasia dikonversi menjadi representasi atribut semantik atau masukan bagi model generatif untuk menyintesis citra _stego_ baru secara langsung tanpa memerlukan basis data citra penampung.
+
+== Arsitektur Dasar _Deep Learning_
+
+_Deep learning_ merupakan cabang _machine learning_ yang berfokus pada _representation learning_ bertingkat dengan menyusun beberapa lapisan pemrosesan sederhana yang bersifat nonlinier secara berurutan @lecun2015deeplearning. Berbeda dengan metode _machine learning_ konvensional yang bergantung pada rekayasa fitur manual oleh pakar domain, model _deep learning_ mempelajari hierarki fitur secara otomatis langsung dari data mentah. Lapisan awal jaringan mengekstraksi pola sederhana tingkat rendah, lalu lapisan berikutnya menggabungkan pola tersebut menjadi representasi abstrak tingkat tinggi yang relevan dengan tugas prediksi maupun pembangkitan data.
+
+Secara komputasional, _deep neural network_ tersusun atas lapisan masukan (_input layer_), sejumlah lapisan tersembunyi (_hidden layers_), dan lapisan keluaran (_output layer_) yang saling terhubung melalui bobot serta bias yang dapat dipelajari @lecun2015deeplearning. Pada tahap propagasi maju, setiap neuron mengombinasikan masukan secara linier berdasarkan bobotnya dan meneruskannya melalui fungsi aktivasi nonlinier, seperti _Rectified Linear Unit_ (ReLU) atau fungsi _sigmoid_, agar jaringan mampu memodelkan hubungan kompleks antarvariabel. Selisih antara keluaran prediksi jaringan dan nilai target sebenarnya diukur menggunakan _loss function_.
+
+=== _Convolutional Neural Network_ (CNN), VGG-16, ResNet, dan U-Net
+
+_Convolutional Neural Network_ (CNN) merupakan _artificial neural network_ yang dirancang untuk memproses data berstruktur _grid_ spasial seperti citra melalui operasi konvolusi, _pooling_, dan aktivasi nonlinier guna mengekstraksi hierarki fitur visual dari tepi tingkat rendah hingga representasi objek tingkat tinggi. Perkembangan arsitektur CNN memunculkan sejumlah desain yang menjadi dasar model pengenalan visual maupun model generatif modern.
+
+Desain VGG-16 @simonyan2015vgg memperkenalkan pola arsitektur jaringan konvolusi yang dalam dengan menumpuk _filter_ konvolusi seragam berukuran $3 times 3$ secara berurutan. Struktur berurutan ini mampu menangkap pola fitur spasial secara efektif, tetapi penambahan kedalaman lapisan memicu degradasi akurasi akibat kesulitan dalam optimasi gradien. Permasalahan degradasi dan _vanishing gradient_ tersebut diatasi oleh _Residual Network_ (ResNet) @he2016resnet melalui _residual learning_ menggunakan _skip-connection_. Mekanisme _skip-connection_ meneruskan masukan dengan melompati satu atau beberapa blok konvolusi sehingga jaringan hanya mempelajari fungsi residualnya. Prinsip blok residual inilah yang menjadi dasar bagi arsitektur ekstraktor fitur seperti DeepDanbooru @kim2019deepdanbooru maupun model peningkatan resolusi SRGAN.
+
+Pada ranah pembangkitan citra, arsitektur U-Net @ronneberger2015unet menawarkan struktur CNN simetris berbentuk _encoder-decoder_ yang awalnya dikembangkan untuk segmentasi citra. _Encoder_ menurunkan resolusi spasial untuk menangkap konteks semantik, sedangkan _decoder_ memulihkan resolusi spasial secara bertahap. Pada U-Net, _skip-connection_ menghubungkan peta fitur dari _encoder_ langsung ke _decoder_ melewati berbagai level resolusi agar detail spasial beresolusi tinggi tetap terjaga. Kemampuan preservasi spasial tersebut menjadikan U-Net komponen inti dari model difusi modern.
+
+=== _Recurrent Neural Network_ (RNN) dan _Long Short-Term Memory_ (LSTM)
+
+_Recurrent Neural Network_ (RNN) merupakan arsitektur _artificial neural network_ untuk pemrosesan data sekuensial yang mempertahankan informasi dari langkah waktu atau urutan sebelumnya. Walaupun efektif pada sekuens pendek, RNN mengalami kendala _vanishing gradient_ dan _exploding gradient_ pada data dengan ketergantungan jarak jauh.
+
+Untuk mengatasi kendala tersebut, #cite(<hochreiter1997lstm>, form: "prose") merancang _Long Short-Term Memory_ (LSTM) yang melengkapi arsitektur RNN dengan mekanisme _cell state_ serta tiga pengendali, yaitu _forget gate_, _input gate_, dan _output gate_. Struktur ini memungkinkan jaringan mengatur informasi yang perlu dipertahankan, diperbarui, atau dibuang sepanjang pemrosesan sekuensial.
+
+Pada domain pemrosesan bahasa alami dan steganografi linguistik @yang2019rnnstega, LSTM dimanfaatkan untuk memprediksi distribusi probabilitas token berikutnya berdasarkan rangkaian token sebelumnya guna mengodekan deretan bit rahasia.
+
+=== _Autoencoder_ dan _Variational Autoencoder_ (VAE)
+
+_Autoencoder_ adalah arsitektur _unsupervised artificial neural network_ yang terdiri atas dua komponen utama, yaitu _encoder_ yang memampatkan data masukan berdimensi tinggi ke dalam representasi ruang laten (_latent space_) berdimensi lebih rendah dan _decoder_ yang merekonstruksi kembali representasi laten ke dimensi ruang asli. Untuk menghasilkan ruang laten yang teratur dan model yang bersifat generatif, _Variational Autoencoder_ (VAE) @kingma2014vae memodelkan ruang laten sebagai distribusi probabilitas kontinu. Berbeda dengan _autoencoder_ deterministik biasa, struktur ruang laten yang kontinu pada VAE memastikan setiap titik di dalam ruang laten dapat didekodekan kembali menjadi citra yang koheren.
+
+=== Mekanisme _Attention_, _Transformer_, _Vision Transformer_, dan CLIP
+
+_Transformer_ diperkenalkan oleh #cite(<vaswani2017attention>, form: "prose") untuk memodelkan ketergantungan global antarelemen sekuensial secara paralel tanpa operasi rekurensi seperti pada RNN. Komponen inti _Transformer_ adalah mekanisme _Scaled Dot-Product Attention_ yang menghitung bobot relevansi antara representasi _Query_ ($Q$), _Key_ ($K$), dan _Value_ ($V$). Mekanisme ini memiliki dua varian utama pada pemrosesan multimodal dan _computer vision_. Varian pertama adalah _Self-Attention_, yaitu kondisi ketika $Q$, $K$, dan $V$ berasal dari sekuens yang sama untuk menangkap hubungan konteks jarak jauh antartoken. Varian kedua adalah _Cross-Attention_, yaitu ketika $Q$ berasal dari satu modalitas (misalnya peta fitur spasial citra), sedangkan $K$ dan $V$ berasal dari modalitas lain (misalnya _embedding_ teks atau _tag_).
+
+Keberhasilan _Transformer_ pada pemrosesan teks mendorong adaptasinya ke domain _computer vision_ melalui _Vision Transformer_ (ViT) @dosovitskiy2021vit. ViT memecah citra masukan menjadi potongan kecil (_image patches_), memproyeksikannya menjadi urutan token linier, menambahkan _positional embedding_, lalu memprosesnya melalui blok _encoder Transformer_ standar dengan _Self-Attention_. Prinsip desain ViT tersebut menginspirasi arsitektur klasifikasi visual modern seperti ConvNeXt dan _Swin Transformer_.
+
+Untuk menjembatani representasi bahasa dan citra secara semantik, #cite(<radford2021clip>, form: "prose") mengembangkan _Contrastive Language-Image Pre-training_ (CLIP). CLIP melatih _image encoder_ dan _text encoder_ secara bersamaan pada ratusan juta pasangan citra-teks untuk menyelaraskan _embedding_ teks dan citra dalam ruang vektor bersama. Pada model pembangkitan citra modern, _text encoder_ CLIP dimanfaatkan untuk mengubah _prompt_ teks atau deretan _tag_ atribut menjadi vektor yang mengarahkan proses sintesis.
+
+== Pembangkitan Citra Berbasis Teks (_Text-to-Image Generation_)
+
+_Text-to-Image_ (T2I) _Generation_ merupakan pembangkitan citra sintetis berdasarkan masukan teks deskripsi atau kumpulan kata kunci (_tag_). Berbeda dengan model generatif kondisional awal yang hanya menerima vektor kelas diskrit berukuran tetap (seperti label _one-hot_ pada CGAN atau ACGAN), arsitektur T2I modern mengonversi masukan teks menjadi urutan token semantik melalui _text encoder_ (seperti CLIP), lalu memasukkan vektor kondisinya ke dalam jaringan pembangkit melalui lapisan _Cross-Attention_ @rombach2022ldm.
+
+Pada sistem CIS yang diusulkan, sisi pengirim mengadopsi paradigma _Text-to-Image_ berbasis _tag_ atribut visual. Segmen biner pesan rahasia yang telah diterjemahkan oleh LSTM menjadi himpunan _tag_ atribut wajah karakter anime (seperti warna rambut, warna mata, dan aksesori) disusun sebagai _prompt_ untuk mengarahkan model difusi menghasilkan citra karakter anime yang mengandung seluruh atribut target.
+
+== Model Generatif untuk Pembangkitan Karakter Anime
+
+Hingga saat ini, telah banyak model generatif yang dikembangkan secara khusus untuk domain pembangkitan citra karakter anime, baik yang menggunakan arsitektur generasi awal maupun arsitektur modern.
+
+=== _Generative Adversarial Networks_ (GAN) dan _Conditional GAN_ (CGAN)
+
+_Generative Adversarial Networks_ (GAN) @goodfellow2014gan adalah model generatif yang melatih dua _artificial neural network_, yaitu _Generator_ dan _Discriminator_, secara bersamaan melalui interaksi _min-max adversarial_. _Generator_ bertugas mengubah vektor derau acak menjadi citra sintetis yang menyerupai distribusi data asli, sedangkan _Discriminator_ bertugas membedakan antara citra asli dari _dataset_ pelatihan dan citra sintetis buatan _Generator_.
+
+Pada formulasi GAN standar, citra yang dibangkitkan tidak dapat dikendalikan karena hanya bergantung pada vektor derau. Untuk mengarahkan hasil pembangkitan, #cite(<mirza2014cgan>, form: "prose") memperkenalkan _Conditional GAN_ (CGAN) yang menyertakan vektor kondisi eksternal (seperti label kelas atau atribut) sebagai masukan tambahan bagi _Generator_ maupun _Discriminator_. Penambahan kondisi ini memungkinkan _Generator_ menyintesis citra yang spesifik sesuai karakteristik atribut yang diinginkan.
+
+=== _Auxiliary Classifier GAN_ (ACGAN)
+
+_Auxiliary Classifier GAN_ (ACGAN) memperluas CGAN dengan memodifikasi peran _Discriminator_ agar tidak hanya memprediksi probabilitas keaslian citra, tetapi juga mengklasifikasikan label kelas atribut dari citra tersebut melalui _auxiliary classifier_ @odena2017acgan @jin2017anime. Fungsi objektif ACGAN terdiri atas dua komponen _log-likelihood_, yaitu _log-likelihood_ dari sumber citra yang benar dan _log-likelihood_ dari kelas atribut yang benar.
+
+Dalam penerapannya pada sintesis wajah karakter anime @jin2017anime, ACGAN mampu membangkitkan ilustrasi karakter berdasarkan kombinasi label atribut diskrit. Namun, arsitektur berbasis GAN klasik seperti ACGAN memiliki sejumlah keterbatasan, antara lain kerentanan terhadap ketidakstabilan pelatihan (_mode collapse_), keterbatasan resolusi keluaran tanpa modul tambahan, serta ketiadaan mekanisme _attention_ spasial yang sering menyebabkan atribut visual berukuran kecil gagal tergambar secara tajam atau mengalami distorsi.
+
+=== _Super-Resolution GAN_ (SRGAN)
+
+_Super-Resolution GAN_ (SRGAN) @ledig2017srgan merupakan arsitektur berbasis GAN yang dirancang untuk meningkatkan resolusi spasial citra dari masukan beresolusi rendah menjadi citra beresolusi tinggi. _Generator_ pada SRGAN memanfaatkan susunan _residual blocks_ dengan _skip-connection_ yang mengadopsi prinsip ResNet untuk mempertahankan detail fitur spasial antarlapisan.
+
+Berbeda dengan metode interpolasi atau regresi piksel konvensional yang hanya meminimalkan _Mean Squared Error_ (MSE) dan cenderung menghasilkan tekstur citra yang terlalu halus atau kabur, SRGAN mengoptimalkan fungsi _perceptual loss_ yang menggabungkan _adversarial loss_ dengan _content loss_ dari peta fitur jaringan VGG @ledig2017srgan. Pendekatan tersebut memungkinkan SRGAN merekonstruksi tekstur tepi dan detail frekuensi tinggi yang lebih tajam secara perseptual, termasuk merestorasi citra yang mengalami penurunan kualitas atau derau.
+
+=== _Denoising Diffusion Probabilistic Models_ (DDPM)
+
+_Diffusion model_ @ho2020ddpm adalah kelas model generatif _parameterized_ berbasis rantai Markov (_Markov chain_) yang dilatih menggunakan _variational inference_ untuk menghasilkan sampel citra berkualitas tinggi melalui transisi bertahap. Kerangka kerja DDPM terdiri atas dua tahapan utama, yaitu proses maju (_forward/diffusion process_) dan proses mundur (_reverse/denoising process_).
+
+Pada _forward process_, citra asli dirusak secara bertahap dengan menambahkan derau _Gaussian_ sesuai _variance schedule_ hingga sinyal citra berubah menjadi derau _Gaussian_ murni. Sebaliknya, pada _reverse process_, _artificial neural network_ berarsitektur U-Net dilatih untuk membalikkan proses penambahan derau tersebut langkah demi langkah hingga merekonstruksi citra bersih. Alih-alih memprediksi distribusi citra secara langsung, jaringan U-Net dilatih untuk mengestimasi komponen derau yang ditambahkan pada langkah tertentu dengan meminimalkan fungsi objektif. Dibandingkan dengan arsitektur GAN, pelatihan model difusi jauh lebih stabil karena berbasis optimasi _likelihood_ langsung, tidak memerlukan penyeimbangan antara _Generator_ dan _Discriminator_, serta bebas dari fenomena _mode collapse_ yang kerap membatasi keragaman citra pada GAN.
+
+=== _Latent Diffusion Models_ (LDM) / _Stable Diffusion_
+
+Operasi difusi pada DDPM standar berlangsung langsung di ruang piksel berdimensi tinggi sehingga membutuhkan sumber daya komputasi dan waktu inferensi yang sangat besar. Untuk mengatasi hambatan efisiensi tersebut, #cite(<rombach2022ldm>, form: "prose") memperkenalkan _Latent Diffusion Models_ (LDM) atau yang dikenal sebagai _Stable Diffusion_. LDM menggunakan _Variational Autoencoder_ (VAE) perseptual yang terdiri atas _Encoder_ untuk mengompresi citra masukan ke dalam ruang representasi laten berdimensi lebih rendah, serta _Decoder_ untuk merekonstruksi kembali citra ke ruang piksel.
+
+Untuk mengendalikan proses sintesis citra berdasarkan kondisi masukan (seperti _prompt_ teks atau kumpulan _tag_ atribut karakter anime), LDM menyisipkan lapisan _Cross-Attention_ ke dalam arsitektur U-Net @rombach2022ldm. Kondisi masukan tersebut terlebih dahulu diproyeksikan oleh _domain-specific encoder_ (seperti _text encoder_ CLIP), kemudian dipetakan ke lapisan _intermediate_ U-Net melalui mekanisme _Cross-Attention_. Mekanisme ini menyelaraskan setiap token atribut langsung ke area spasial yang relevan pada setiap langkah _denoising_, sehingga LDM mampu menyintesis citra beresolusi tinggi secara langsung dalam satu tahap.
+
+=== Model LDM _Pretrained_ untuk Domain Ilustrasi Anime
+
+Model dasar _Stable Diffusion_ (seperti SD v1.4 dan v1.5) dilatih pada _dataset_ foto dan ilustrasi umum sehingga kurang presisi dalam memahami kosakata _tag_ anime ala Danbooru maupun gaya visual ilustrasi dua dimensi secara konsisten. Untuk kebutuhan sintesis karakter anime beresolusi $512 times 512$ piksel yang akurat terhadap _tag_ atribut, diperlukan bobot model LDM _pretrained_ berbasis _Stable Diffusion_ 1.5 yang telah melalui proses _fine-tuning_ khusus pada _dataset_ ilustrasi anime beranotasi _tag_ Danbooru.
+
+Sejumlah model spesifik berbasis _Stable Diffusion_ 1.5 yang telah tersedia di ekosistem _open source_ antara lain _Waifu Diffusion v1.4_ (`hakurei/waifu-diffusion-v1-4`) @mercurio2022waifu, _Anything V3.0_ (`Linaqruf/anything-v3.0`) @linaqruf2022anything, dan _Counterfeit-V2.5_ (`gsdf/Counterfeit-V2.5`) @gsdf2023counterfeit. _Waifu Diffusion v1.4_ merupakan salah satu model pionir yang melalui proses _fine-tuning_ secara khusus pada _dataset_ ilustrasi bergaya anime dengan _tag_ Danbooru pada resolusi $512 times 512$ piksel. _Anything V3.0_ dikembangkan untuk menghasilkan ilustrasi anime dua dimensi berdetail tinggi dengan kesesuaian yang baik terhadap kombinasi _tag_ Danbooru, sedangkan _Counterfeit-V2.5_ berfokus pada ketajaman garis wajah, pencahayaan bersih, serta reproduksi detail aksesori wajah karakter secara konsisten pada resolusi $512 times 512$ piksel.
+
+=== Pengendalian Spasial dengan ControlNet
+
+ControlNet @zhang2023controlnet adalah arsitektur _artificial neural network_ yang menambahkan kendali kondisi spasial eksternal (seperti peta tepi _Canny_ atau _Lineart_, estimasi pose kerangka _OpenPose_, peta kedalaman, atau sketsa struktur wajah) ke dalam model difusi _pretrained text-to-image_ berukuran besar. Dalam skenario pembangkitan karakter anime untuk CIS, ControlNet menjaga konsistensi proporsi dan orientasi wajah karakter agar mudah dikenali oleh model ekstraktor atribut di sisi penerima.
+
+Secara arsitektur, ControlNet membekukan bobot parameter blok asal pada model U-Net _Stable Diffusion_ agar kemampuan generatif aslinya tidak rusak, lalu membuat _trainable copy_ dari lapisan-lapisan _encoding_ tersebut. Salinan _trainable_ ini dihubungkan ke blok model asli menggunakan lapisan konvolusi berukuran $1 times 1$ yang bobot dan biasnya diinisialisasi dengan nilai nol, yang disebut sebagai _zero convolution_ @zhang2023controlnet. Strategi ini mencegah derau gradien acak merusak fitur ruang laten _Stable Diffusion_ pada awal _fine-tuning_, sekaligus memastikan struktur spasial karakter anime yang dihasilkan patuh terhadap kondisi geometri yang diberikan.
+
+== _Multi-Label Image Classification_ (_Auto-Tagging_)
+
+Dalam _computer vision_, klasifikasi citra (_image classification_) merupakan tugas fundamental agar data visual dapat dipahami dan dianalisis secara otomatis. Salah satu varian dari klasifikasi citra adalah _multi-label image classification_, yang memungkinkan penetapan lebih dari satu label atau _tag_ secara bersamaan untuk mendeskripsikan sebuah citra @lan2023coverless. Pada sistem CIS yang diusulkan, penerima citra _stego_ harus mengekstraksi kembali himpunan atribut visual dari citra wajah karakter anime agar dapat didekode oleh LSTM menjadi deretan bit pesan rahasia.
+
+== Ekstraksi Atribut Visual Karakter Anime (_Auto-Tagging_)
+
+Berbagai model _multi-label image classification_ telah dikembangkan secara khusus untuk domain ilustrasi karakter anime, mulai dari arsitektur CNN generasi awal hingga arsitektur visi komputer modern.
+
+=== _Dataset_ Danbooru dan _Tag_ Anime Danbooru
+
+Danbooru @branwen2015danbooru adalah basis data komunitas berskala besar yang menghimpun jutaan citra ilustrasi anime lengkap dengan anotasi metadata dan _tag_ terstruktur hasil kurasi manusia (_crowdsourced_). Dalam ekosistem Danbooru, setiap citra dikelompokkan berdasarkan taksonomi _tag_ yang meliputi _rating_ konten, nama karakter, serta _tag_ umum yang mendeskripsikan atribut visual spesifik seperti warna mata, gaya dan warna rambut, ekspresi wajah, hingga aksesori kecil (kacamata, pita, topi, dan perhiasan). Konsistensi kosakata _tag_ Danbooru menjadikannya standar rujukan baik untuk pelatihan model generatif anime maupun pelatihan model klasifikasi atribut _multi-label_ (_auto-tagger_).
+
+=== _Illustration2Vec_
+
+_Illustration2Vec_ @saito2015i2v adalah model CNN _pretrained_ berbasis arsitektur VGG-16 yang dilatih pada _dataset_ citra ilustrasi untuk mengekstraksi representasi vektor semantik berdimensi 4.096 serta memprediksi nilai probabilitas kemunculan 512 _tag_ atribut visual karakter anime @cao2020coverless @rehman2024coverless. Pada sistem CIS karya #cite(<cao2020coverless>, form: "prose") dan #cite(<rehman2024coverless>, form: "prose"), _Illustration2Vec_ memegang dua peran utama. Pertama, pada tahap persiapan data pelatihan, _Illustration2Vec_ digunakan untuk menyeleksi dan melabeli atribut wajah yang memiliki frekuensi kemunculan tinggi pada _dataset_ guna membangun kosakata label bagi pelatihan LSTM dan ACGAN. Kedua, pada sisi penerima, setelah citra karakter anime diambil dari matriks _grid_ berdasarkan urutan indeks kunci rahasia bersama, _Illustration2Vec_ mendeteksi kombinasi label atribut pada setiap wajah karakter agar dapat didekode menjadi deretan biner pesan rahasia asli @cao2020coverless @rehman2024coverless.
+
+=== DeepDanbooru dan WD-v1.4
+
+Model _Illustration2Vec_ @saito2015i2v yang digunakan oleh #cite(<cao2020coverless>, form: "prose") dan #cite(<rehman2024coverless>, form: "prose") dibangun di atas arsitektur CNN generasi awal dan hanya mengenali 512 label atribut dengan akurasi terbatas pada fitur berukuran kecil. Seiring berkembangnya ukuran _dataset_ komunitas ilustrasi anime seperti Danbooru @branwen2015danbooru yang memuat jutaan citra beranotasi puluhan ribu _tag_, dikembangkanlah sistem klasifikasi _multi-label_ khusus ilustrasi anime yang lebih mutakhir. DeepDanbooru @kim2019deepdanbooru adalah model estimasi _tag_ (_auto-tagger_) yang mengadopsi arsitektur ResNet @he2016resnet dan dilatih pada jutaan citra beranotasi dari _dataset_ Danbooru. Penggunaan _residual skip-connections_ pada ResNet memungkinkan pelatihan jaringan yang lebih dalam tanpa mengalami masalah _vanishing gradient_, sehingga DeepDanbooru mampu mempelajari representasi fitur visual yang lebih kompleks dibandingkan _Illustration2Vec_.
+
+Generasi _auto-tagger_ modern dari seri _Waifu Diffusion v1.4_ (WD-v1.4) mengadopsi arsitektur visi komputer yang lebih mutakhir. Salah satunya adalah arsitektur ConvNeXt @liu2022convnext pada `wd-v1-4-convnext-tagger-v2` @smilingwolf2023convnext yang memodernisasi struktur CNN murni menggunakan prinsip desain _Vision Transformer_, seperti _depthwise separable convolutions_, _kernel_ berukuran besar ($7 times 7$), dan blok _inverted bottleneck_. Model _auto-tagger_ modern lainnya adalah `wd-v1-4-swinv2-tagger-v2` @smilingwolf2023swinv2 yang menggunakan arsitektur _Swin Transformer_ @liu2021swin. Model ini membangun peta fitur hierarkis dan menghitung _self-attention_ di dalam jendela lokal yang bergeser (_shifted windows_). Mekanisme _shifted window self-attention_ memungkinkan model menangkap hubungan konteks global maupun detail lokal beresolusi tinggi (seperti aksesori kecil pada wajah anime) dengan kompleksitas komputasi yang tetap linier terhadap ukuran citra.
+
+Kedua model seri WD-v1.4 tersebut dilatih pada jutaan citra Danbooru dengan fungsi kerugian _Binary Cross-Entropy_ (BCE) untuk ribuan _tag_ atribut. Kemampuan deteksi atribut dengan _Precision_, _Recall_, dan _F1-Score_ yang lebih tinggi pada _auto-tagger_ modern ini berperan dalam meminimalkan kesalahan pembacaan label pada sisi penerima, sehingga mampu menekan nilai _Bit Error Rate_ (BER) sistem steganografi.
+
+== Metrik Evaluasi Sistem _Coverless Image Steganography_
+
+Terdapat sejumlah metrik kuantitatif yang digunakan untuk mengukur dan mengevaluasi kinerja suatu sistem CIS.
+
+=== Kapasitas Penyembunyian (_Hiding Capacity_)
+
+Kapasitas penyembunyian (_hiding capacity_) menyatakan jumlah total bit informasi rahasia yang dapat ditampung di dalam satu citra _stego_. Nilai kapasitas ini dihitung dari jumlah bit yang diwakili oleh satu citra karakter anime ($B_"char"$) dikalikan dengan jumlah total karakter anime yang disusun di dalam matriks _grid_ berukuran $N times N$ @cao2020coverless @rehman2024coverless. Apabila panjang pesan rahasia yang hendak dikirimkan adalah $C$ bit dan setiap karakter anime mampu mengodekan $B_"char"$ bit (misalnya 14 bit pada #cite(<cao2020coverless>, form: "prose") atau 17 bit pada #cite(<rehman2024coverless>, form: "prose")), maka dimensi minimum matriks _grid_ $N$ ditentukan oleh:
+
+$ N >= ceil(sqrt(C / B_"char")) $ <eq-grid-size>
+
+=== Kejelasan Citra (_Image Clarity_)
+
+Metrik kejelasan citra (_image clarity_) tanpa referensi digunakan untuk memastikan ketajaman dan struktur visual citra _stego_ yang dibangkitkan konsisten dengan citra asli pada _dataset_ pelatihan, sehingga model ekstraktor atribut dapat mendeteksi label wajah secara akurat @cao2020coverless @rehman2024coverless. Indikator yang digunakan pada studi acuan meliputi:
+
+==== _Tenengrad Gradient Function_
+
+Metrik ini mengukur ketajaman tepi citra dengan mengekstraksi gradien horizontal dan vertikal menggunakan operator konvolusi Sobel @cao2020coverless.
+
+==== _Variance Function_
+
+Metrik ini mengukur dispersi tingkat keabuan citra terhadap rata-rata intensitas piksel. Semakin murni citra, semakin kecil nilai variansnya @cao2020coverless @rehman2024coverless.
+
+==== _Vollath Function_
+
+Metrik ini mengukur kemurnian dan ketajaman fokus citra berbasis autokorelasi piksel tetangga yang lebih tangguh terhadap keberadaan derau dibandingkan fungsi varians biasa @cao2020coverless @rehman2024coverless.
+
+==== _Sum of Modulus of gray Difference_ (SMD) dan _Entropy Function_
+
+SMD mengukur kejelasan citra berdasarkan akumulasi selisih intensitas piksel yang berdekatan (komponen frekuensi tinggi), sedangkan _Entropy_ ($H$) mengukur kekayaan informasi distribusi keabuan citra @cao2020coverless.
+
+==== _Edge Density_, _Median Absolute Deviation_, _Local Standard Deviation_, dan _Mean Structural Similarity Index_ (MSSIM)
+
+Kelima metrik ini digunakan pada #cite(<rehman2024coverless>, form: "prose") untuk mengevaluasi ketajaman tepi, variasi kontras lokal, serta koherensi struktural citra. _Structural Similarity Index_ (SSIM) antara dua jendela citra $x$ dan $y$ dihitung berdasarkan perbandingan luminansi, kontras, dan struktur, lalu dirata-ratakan pada seluruh $K$ jendela lokal untuk memperoleh nilai MSSIM.
+
+=== Ketahanan (_Robustness_)
+
+Evaluasi ketahanan (_robustness_) mengukur akurasi pemulihan bit pesan rahasia oleh penerima setelah citra _stego_ mengalami berbagai gangguan pemrosesan sinyal selama transmisi. Pada studi acuan #cite(<cao2020coverless>, form: "prose"), pengujian ketahanan mencakup penapisan spasial (_Median_, _Mean_, dan _Gaussian filtering_), transformasi geometris (rotasi dan _scaling_), serta penambahan derau (_Gaussian_, _Salt & Pepper_, dan _Speckle noise_). Sementara itu, pada #cite(<rehman2024coverless>, form: "prose"), pengujian ketahanan berfokus pada serangan rotasi, _scaling_, serta penambahan derau (_Gaussian_, _Salt & Pepper_, dan _Speckle noise_).
+
+Tingkat kesalahan ekstraksi pesan diukur menggunakan metrik _Bit Error Rate_ (BER) yang didefinisikan sebagai rasio antara jumlah bit yang salah diekstraksi terhadap panjang total bit pesan rahasia asli. Nilai $"BER" = 0$ mengindikasikan bahwa seluruh pesan rahasia berhasil dipulihkan tanpa galat sedikit pun.
+
+=== Keamanan (_Anti-Steganalysis_)
+
+Evaluasi keamanan (_anti-steganalysis_) mengukur kemampuan citra _stego_ dalam menghindari deteksi algoritma steganalisis maupun perangkat forensik citra. Pada steganografi konvensional berbasis penyisipan (seperti LSB), jaringan steganalisis berbasis _deep learning_ seperti Xu-Net @xu2016xunet maupun perangkat uji steganalisis seperti _Unmasking Deception_, _Stegdetect_, _StegExpose_, dan _StegoSuite_ dapat mendeteksi anomali distribusi frekuensi tinggi atau perubahan korelasi antarpiksel tetangga. Sebaliknya, pada sistem CIS berbasis model generatif, citra _stego_ disintesis secara langsung tanpa memodifikasi piksel citra sampul mana pun @cao2020coverless @rehman2024coverless.
+
+Pada penelitian #cite(<cao2020coverless>, form: "prose"), pengujian keamanan menggunakan Xu-Net menunjukkan tingkat akurasi deteksi sebesar 0,00% pada citra tunggal ($1 times 1$) dan 0,03% pada citra _grid_ ($8 times 8$). Sementara itu, #cite(<rehman2024coverless>, form: "prose") menguji keamanan citra _stego_ terhadap perangkat _Unmasking Deception_, _Stegdetect_, _StegExpose_, dan _StegoSuite_, yang menunjukkan tidak ditemukannya indikasi penyisipan pesan rahasia pada citra _stego_ hasil sintesis.
+
+== Penelitian Terkait
+
+Perkembangan metode _Coverless Image Steganography_ (CIS) berbasis model generatif telah melalui sejumlah tahapan perbaikan, mulai dari pembangkitan citra sederhana hingga sintesis wajah karakter anime beresolusi tinggi.
+
+=== CIS Berbasis _Conditional GAN_ pada Citra Angka Tulisan Tangan
+
+Penelitian #cite(<liu2017coverless>, form: "prose") merupakan salah satu studi pelopor yang mengintegrasikan arsitektur GAN ke dalam skema _coverless information hiding_. Penelitian tersebut menggunakan _dataset_ angka tulisan tangan MNIST dan memanfaatkan sembilan label kategori angka (1 hingga 9) untuk mengodekan segmen informasi rahasia. Label kategori tersebut digunakan sebagai kondisi _constraint_ pada _Conditional GAN_ untuk membangkitkan citra angka tulisan tangan sintetis yang kemudian dikirimkan kepada penerima, sebagaimana ditunjukkan pada @fig-cis-gan-awal.
+
+#figure(
+  image("../assets/gambar-2-2-cis-gan.png", width: 85%),
+  caption: [Citra _stego_ CIS generasi awal @liu2017coverless],
+) <fig-cis-gan-awal>
+
+Meskipun berhasil membuktikan bahwa citra hasil sintesis GAN dapat membawa pesan tanpa modifikasi sampul, metode tersebut memiliki kapasitas penyembunyian yang sangat rendah (sekitar 3 bit per citra), terbatas pada citra hitam-putih beresolusi rendah ($28 times 28$ piksel), rentan mengalami kegagalan ekstraksi akibat distorsi kecil, serta mudah menimbulkan kecurigaan apabila ditransmisikan dalam jumlah besar.
+
+=== CIS Berbasis Pembangkitan Karakter Anime Menggunakan ACGAN
+
+#cite(<cao2020coverless>, form: "prose") mengatasi keterbatasan semantik dan kapasitas pada penelitian sebelumnya dengan membangkitkan citra wajah karakter anime berwarna menggunakan arsitektur CIH-GAN (berbasis ACGAN) yang dilatih pada 27.000 citra dari situs Getchu. Dalam skema ini, pesan rahasia dibagi menjadi segmen-segmen biner dan dipetakan ke himpunan label atribut wajah karakter anime (meliputi 5 gaya rambut, 13 warna rambut, 10 warna mata, serta atribut biner seperti _blush_, _smile_, _open mouth_, dan _ribbon_) menggunakan satu jaringan LSTM autoregresif. Representasi pemetaan informasi rahasia ke atribut visual karakter pada metode #cite(<cao2020coverless>, form: "prose") diperlihatkan pada @fig-cao-anime.
+
+#figure(
+  image("../assets/gambar-2-3-cao-anime.png", width: 85%),
+  caption: [Representasi informasi rahasia pada citra wajah anime @cao2020coverless],
+) <fig-cao-anime>
+
+Citra karakter tunggal yang telah dibangkitkan disusun ke dalam matriks _grid_ $8 times 8$ (64 karakter) dengan pengacakan _position indexing_ menggunakan PRNG kunci rahasia bersama serta pengisian sel pengecoh pada indeks `0`. Untuk memastikan atribut yang disintesis sesuai target, #cite(<cao2020coverless>, form: "prose") menerapkan modul _post-verification_ terpisah guna memeriksa ulang atau meregenerasi citra sebelum dikirimkan. Pada sisi penerima, atribut visual diekstraksi kembali dari setiap sub-citra karakter menggunakan model CNN _Illustration2Vec_ @saito2015i2v untuk diterjemahkan menjadi deretan biner oleh model LSTM yang sama.
+
+Pendekatan #cite(<cao2020coverless>, form: "prose") berhasil meningkatkan kapasitas penyembunyian hingga 14 bit per karakter anime (setara dengan 896 bit dalam satu citra _stego_ berformat matriks _grid_ $8 times 8$) serta terbukti tahan terhadap deteksi steganalisis Xu-Net. Namun, citra yang dihasilkan secara langsung oleh ACGAN beresolusi rendah dan sering kali tampak buram. Akibatnya, ketahanan sistem masih rentan terhadap serangan _scaling_ ekstrem (BER mencapai 0,8992 pada _scaling_ $0,3$) serta derau ekstrem ($sigma = 0,1$, dengan BER 0,9107 pada _Speckle noise_ dan 0,9638 pada _Gaussian noise_).
+
+=== CIS Karakter Anime Menggunakan _Pipeline_ ACGAN dan SRGAN
+
+#cite(<rehman2024coverless>, form: "prose") menyempurnakan kerangka kerja #cite(<cao2020coverless>, form: "prose") dengan melatih model pada _dataset_ Danbooru serta memperluas ruang atribut wajah menjadi 12 atribut (terdiri atas 3 atribut _multi-label_ _n_-bit dan 9 atribut biner 1 bit yang mencakup topi, kacamata, perhiasan, pita, dan air mata). Untuk mengakomodasi 12 atribut tersebut, arsitektur LSTM dimodifikasi dengan menambahkan 12 lapisan keluaran terpisah. Susunan 64 sub-citra dalam matriks _grid_ $8 times 8$ seperti pada penelitian #cite(<cao2020coverless>, form: "prose") tetap dipertahankan, sebagaimana terlihat pada @fig-rehman-grid.
+
+#figure(
+  image("../assets/gambar-2-4-rehman-grid.png", width: 85%),
+  caption: [Contoh satu _grid_ citra _stego_ lengkap @rehman2024coverless],
+) <fig-rehman-grid>
+
+Pada tahap pembangkitan citra, _Generator_ ACGAN menghasilkan citra wajah anime beresolusi $128 times 128$ piksel, sementara _Discriminator_ dimanfaatkan untuk mengekstraksi dan memverifikasi kecocokan label target tanpa memerlukan modul _post-verification_ terpisah. Untuk mengatasi masalah citra buram, #cite(<rehman2024coverless>, form: "prose") menerapkan SRGAN di dua sisi sekaligus: SRGAN pada sisi pengirim meningkatkan resolusi citra keluaran ACGAN dari $128 times 128$ menjadi $512 times 512$ piksel, sedangkan SRGAN kedua pada sisi penerima berfungsi merestorasi derau dan distorsi transmisi sebelum citra diekstraksi oleh _Illustration2Vec_. Arsitektur dengan dua model tersebut ditunjukkan pada @fig-rehman-arch.
+
+#figure(
+  image("../assets/gambar-2-5-rehman-arch.png", width: 90%),
+  caption: [Arsitektur pembangkitan citra _stego_ dan ekstraksi rahasia @rehman2024coverless],
+) <fig-rehman-arch>
+
+Inovasi tersebut meningkatkan kapasitas penyembunyian menjadi 17 bit per karakter (1.088 bit pada matriks _grid_ $8 times 8$) dan menurunkan nilai BER pada skenario serangan _scaling_ serta variasi derau. Meskipun demikian, hasil evaluasi pada #cite(<rehman2024coverless>, form: "prose") masih menyisakan empat celah teknis utama yang menjadi dasar persoalan pada penelitian ini. Pertama, meskipun atribut pita (_ribbon_) membaik dari 0,4973 pada ACGAN menjadi 0,8770 pasca-SRGAN, lima atribut berukuran kecil lainnya tetap mencatat nilai _F1-Score_ rendah pada rentang 0,46 hingga 0,56 pasca-SRGAN, yaitu _hair style_ (0,4678), _glasses_ (0,4939), _hat_ (0,5008), _smile_ (0,5116), dan _jewelry_ (0,5677) akibat _class imbalance_ serta ketiadaan mekanisme _attention_ spasial pada ACGAN. Kedua, pengirim dan penerima harus menjalankan dua jaringan GAN secara berantai (ACGAN diikuti SRGAN) karena pembangkit utama belum mampu menghasilkan citra beresolusi $512 times 512$ piksel secara langsung. Ketiga, penggunaan _Illustration2Vec_ generasi lama yang hanya mengenali 512 _tag_ membatasi presisi pembacaan atribut kecil dan tetap rentan terhadap serangan geometri seperti rotasi. Keempat, skema 12 atribut tersebut membatasi kapasitas maksimal hingga 1.088 bit dalam satu matriks _grid_ $8 times 8$.

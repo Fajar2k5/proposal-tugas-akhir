@@ -1,0 +1,107 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 650" width="680" height="650" font-family="Nimbus Roman">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#222"/>
+    </marker>
+    <style>
+      text { font-family: "Nimbus Roman", serif; }
+      .box { fill: #ffffff; stroke: #222222; stroke-width: 1.6; }
+      .box-accent { fill: #f4f6fa; stroke: #222222; stroke-width: 1.6; }
+      .zone { fill: none; stroke: #777777; stroke-width: 1.2; stroke-dasharray: 6,4; }
+      .zone-lbl { fill: #333333; font-size: 14px; font-weight: bold; }
+      .lbl { text-anchor: middle; fill: #111111; font-size: 14.5px; }
+      .lbl-bold { text-anchor: middle; fill: #111111; font-size: 15px; font-weight: bold; }
+      .sub { font-size: 10.5px; baseline-shift: -3px; }
+      .sup { font-size: 10.5px; baseline-shift: 4px; }
+      .conn { fill: none; stroke: #222222; stroke-width: 1.6; marker-end: url(#arrow); }
+    </style>
+  </defs>
+
+  <!-- Zones -->
+  <rect x="12" y="10" width="312" height="532" rx="8" class="zone"/>
+  <text x="26" y="32" class="zone-lbl">Sisi Pengirim (Sender)</text>
+
+  <rect x="356" y="10" width="312" height="532" rx="8" class="zone"/>
+  <text x="370" y="32" class="zone-lbl">Sisi Penerima (Receiver)</text>
+
+  <!-- LEFT COLUMN: SENDER (Top -> Bottom) -->
+  <!-- S1: Input -->
+  <polygon points="44,48 308,48 292,114 28,114" class="box"/>
+  <text x="168" y="74" class="lbl-bold">Input Pengirim</text>
+  <text x="168" y="96" class="lbl">Pesan (ASCII) &amp; Shared Secret Key</text>
+
+  <!-- S2: Biner & Segmentasi -->
+  <rect x="30" y="138" width="276" height="66" rx="5" class="box"/>
+  <text x="168" y="165" class="lbl">Konversi Pesan ke Deretan Biner</text>
+  <text x="168" y="187" class="lbl">&amp; Segmentasi (&#8805; 20 bit/sub-citra)</text>
+
+  <!-- S3: Titik 1 + 1 LSTM Autoregresif -->
+  <rect x="30" y="228" width="276" height="92" rx="5" class="box-accent"/>
+  <text x="168" y="252" class="lbl-bold">Pemetaan Atribut</text>
+  <text x="168" y="274" class="lbl">Titik 1 PRNG (Key): Tabel l<tspan class="sub">1</tspan></text>
+  <text x="168" y="295" class="lbl">1 LSTM Autoregresif: p(l<tspan class="sub">n</tspan> | l<tspan class="sub">1</tspan>..l<tspan class="sub">n-1</tspan>)</text>
+  <text x="168" y="313" class="lbl">Pilih kandidat dari 2<tspan class="sup">m</tspan> teratas</text>
+
+  <!-- S4: LDM + ControlNet + Titik 2 -->
+  <rect x="30" y="344" width="276" height="92" rx="5" class="box-accent"/>
+  <text x="168" y="368" class="lbl-bold">Pembangkitan &amp; Grid</text>
+  <text x="168" y="390" class="lbl">LDM + ControlNet v1.1 (512&#215;512 px)</text>
+  <text x="168" y="411" class="lbl">Titik 2 PRNG (Key): Acak grid 8&#215;8</text>
+  <text x="168" y="429" class="lbl">&amp; sisipkan sel dummy (indeks 0)</text>
+
+  <!-- S5: Output Pengirim -->
+  <polygon points="44,460 308,460 292,522 28,522" class="box"/>
+  <text x="168" y="486" class="lbl-bold">Output Pengirim</text>
+  <text x="168" y="508" class="lbl">Citra Stego (Grid 8&#215;8)</text>
+
+  <!-- BOTTOM BRIDGE: Saluran Publik -->
+  <rect x="200" y="566" width="280" height="64" rx="6" class="box"/>
+  <text x="340" y="593" class="lbl-bold">Transmisi Citra Stego</text>
+  <text x="340" y="615" class="lbl">melalui Saluran Publik</text>
+
+  <!-- RIGHT COLUMN: RECEIVER (Bottom -> Top) -->
+  <!-- R1: Input Penerima -->
+  <polygon points="388,460 652,460 636,522 372,522" class="box"/>
+  <text x="512" y="486" class="lbl-bold">Input Penerima</text>
+  <text x="512" y="508" class="lbl">Citra Stego (Grid 8&#215;8)</text>
+
+  <!-- R2: Titik 2 PRNG -->
+  <rect x="374" y="344" width="276" height="92" rx="5" class="box-accent"/>
+  <text x="512" y="370" class="lbl-bold">Titik 2 PRNG (Key)</text>
+  <text x="512" y="393" class="lbl">Pemulihan urutan posisi sub-citra</text>
+  <text x="512" y="415" class="lbl">&amp; buang sel dummy (indeks 0)</text>
+
+  <!-- R3: Auto-Tagger -->
+  <rect x="374" y="240" width="276" height="80" rx="5" class="box"/>
+  <text x="512" y="268" class="lbl-bold">Ekstraksi Atribut Visual</text>
+  <text x="512" y="290" class="lbl">Auto-Tagger Modern</text>
+  <text x="512" y="310" class="lbl">(Deteksi Tag Atribut Wajah)</text>
+
+  <!-- R4: Titik 1 + 1 LSTM Decode -->
+  <rect x="374" y="138" width="276" height="80" rx="5" class="box-accent"/>
+  <text x="512" y="162" class="lbl-bold">Dekode Atribut</text>
+  <text x="512" y="184" class="lbl">Titik 1 PRNG (Key): l<tspan class="sub">1</tspan> &#8594; bit awal</text>
+  <text x="512" y="204" class="lbl">1 LSTM Autoregresif: l<tspan class="sub">2</tspan>..l<tspan class="sub">n</tspan> &#8594; bit</text>
+
+  <!-- R5: Output Penerima -->
+  <polygon points="388,48 652,48 636,114 372,114" class="box"/>
+  <text x="512" y="72" class="lbl-bold">Output Penerima</text>
+  <text x="512" y="92" class="lbl">Gabung Biner &#8594; Pesan ASCII</text>
+  <text x="512" y="109" class="lbl">Terpulihkan</text>
+
+  <!-- ARROWS LEFT (Top -> Bottom) -->
+  <line x1="168" y1="114" x2="168" y2="136" class="conn"/>
+  <line x1="168" y1="204" x2="168" y2="226" class="conn"/>
+  <line x1="168" y1="320" x2="168" y2="342" class="conn"/>
+  <line x1="168" y1="436" x2="168" y2="458" class="conn"/>
+
+  <!-- ARROWS BRIDGE -->
+  <path d="M 168,522 L 168,598 L 198,598" class="conn"/>
+  <path d="M 480,598 L 512,598 L 512,524" class="conn"/>
+
+  <!-- ARROWS RIGHT (Bottom -> Top) -->
+  <line x1="512" y1="460" x2="512" y2="438" class="conn"/>
+  <line x1="512" y1="344" x2="512" y2="322" class="conn"/>
+  <line x1="512" y1="240" x2="512" y2="220" class="conn"/>
+  <line x1="512" y1="138" x2="512" y2="116" class="conn"/>
+</svg>

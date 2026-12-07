@@ -1,4 +1,5 @@
 {
   "tinymist.exportPdf": "onSave",
-  "tinymist.preview.pin": true
+  "tinymist.projectResolution": "lockDatabase",
+  "tinymist.preview.pinPreviewFile": true
 }

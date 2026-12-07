@@ -1,152 +1,223 @@
 #!/usr/bin/env python3
 """
-Exporter: Typst to Full ITB Informatics LaTeX Thesis
-Converts Typst thesis source into a complete, publication-ready ITB LaTeX project.
+Exporter: Typst Proposal IF4091 to Complete ITB Informatics LaTeX Project
+Diselaraskan dengan Template-Proposal-IF4091-Reguler-Individu-2026.docx.
 """
 
 import os
 import re
 import shutil
 import subprocess
-import sys
+import tempfile
+
+
+def convert_svg_to_png(svg_path, png_path, root_dir, ppi=300):
+    """Render SVG to high-DPI PNG using Typst CLI."""
+    rel_svg = os.path.relpath(svg_path, root_dir)
+    wrapper = f'#set page(width: auto, height: auto, margin: 0pt)\n#image("/{rel_svg}")\n'
+    tmp_path = os.path.join(os.path.dirname(png_path), "_tmp_svg.typ")
+    with open(tmp_path, "w", encoding="utf-8") as tmp:
+        tmp.write(wrapper)
+    try:
+        subprocess.run(
+            ["typst", "compile", "--root", root_dir, "--format", "png", "--ppi", str(ppi), tmp_path, png_path],
+            check=True,
+        )
+    finally:
+        if os.path.exists(tmp_path):
+            os.remove(tmp_path)
+
+
+def extract_bib_keys(bib_path):
+    if not os.path.exists(bib_path):
+        return set()
+    with open(bib_path, "r", encoding="utf-8") as f:
+        return set(re.findall(r"@\w+\s*\{\s*([^,\s]+)", f.read()))
+
+
+def preprocess_typst_for_pandoc(typ_text, bib_keys):
+    """Replace Typst citations with unambiguous markers before Pandoc conversion."""
+    # 1. #cite(<key>, form: "prose") -> @@TEXTCITE:key@@
+    typ_text = re.sub(
+        r'#cite\(\s*<([A-Za-z0-9_:-]+)>\s*,\s*form:\s*"prose"\s*\)',
+        r"ZTEXTCITEZ\1Z",
+        typ_text,
+    )
+
+    # 2. Group consecutive @bibkey citations into ZPARENCITEZk1,k2Z
+    def repl_cite_group(match):
+        keys = re.findall(r"@([A-Za-z0-9_:-]+)", match.group(0))
+        if all(k in bib_keys for k in keys):
+            return "ZPARENCITEZ" + ",".join(keys) + "Z"
+        return match.group(0)
+
+    if bib_keys:
+        key_alt = "|".join(re.escape(k) for k in sorted(bib_keys, key=len, reverse=True))
+        typ_text = re.sub(
+            rf"(?:@(?:{key_alt})(?:\s+@(?:{key_alt}))*)",
+            repl_cite_group,
+            typ_text,
+        )
+
+    return typ_text
+
+
+def postprocess_latex(tex_content):
+    """Clean Pandoc artifacts and restore biblatex citations & figure labels."""
+    tex_content = tex_content.replace("\\def\\LTcaptype{none}", "% LTcaptype")
+    tex_content = tex_content.replace("\\ul{", "\\underline{")
+
+    # Restore citations
+    tex_content = re.sub(r"ZTEXTCITEZ([A-Za-z0-9_:-]+)Z", r"\\textcite{\1}", tex_content)
+    tex_content = re.sub(r"ZPARENCITEZ([A-Za-z0-9_,:-]+)Z", r"\\parencite{\1}", tex_content)
+
+    # Restore figure/equation references
+    tex_content = re.sub(
+        r"\\hyperref\[(fig-[A-Za-z0-9_-]+)\]\{\{\[\}\1\{\]\}\}",
+        r"Gambar~\\ref{\1}",
+        tex_content,
+    )
+    tex_content = re.sub(
+        r"\\hyperref\[(eq-[A-Za-z0-9_-]+)\]\{\{\[\}\1\{\]\}\}",
+        r"Persamaan~(\\ref{\1})",
+        tex_content,
+    )
+
+    # Fix image paths and convert .svg -> .png
+    tex_content = tex_content.replace("chapters/../assets/", "assets/")
+    tex_content = tex_content.replace("../assets/", "assets/")
+    tex_content = re.sub(
+        r"\\includesvg(\[[^\]]*\])?\{([^}]+)\.svg\}",
+        r"\\includegraphics[width=\\linewidth]{\2.png}",
+        tex_content,
+    )
+    tex_content = re.sub(
+        r"\\includegraphics\[width=([0-9.]+)\\linewidth,height=\\textheight,keepaspectratio\]",
+        r"\\includegraphics[width=\1\\linewidth]",
+        tex_content,
+    )
+    tex_content = re.sub(r"\\pandocbounded\{([^}]*)\}", r"\1", tex_content)
+
+    # Move \protect\phantomsection\label{fig-...}{} inside \begin{figure}...\end{figure}
+    tex_content = re.sub(
+        r"(\\end\{figure\})\s*(?:\\protect\\phantomsection)?\\label\{(fig-[A-Za-z0-9_-]+)\}\{\}",
+        r"\\label{\2}\n\1",
+        tex_content,
+    )
+
+    # Center figures and add [htbp] placement
+    tex_content = tex_content.replace(
+        "\\begin{figure}\n",
+        "\\begin{figure}[htbp]\n\\centering\n",
+    )
+
+    # Ensure equation labels work if Pandoc placed them outside \[ ... \]
+    tex_content = re.sub(
+        r"\\\[\s*(.*?)\s*\\\]\s*(?:\\protect\\phantomsection)?\\label\{(eq-[A-Za-z0-9_-]+)\}\{\}",
+        r"\\begin{equation}\n\\label{\2}\n\1\n\\end{equation}",
+        tex_content,
+        flags=re.DOTALL,
+    )
+
+    return tex_content
+
+
+def extract_glossary_rows(main_typ_content):
+    """Extract (abbr, desc) pairs from glossary table in main.typ."""
+    m = re.search(r"glossary:\s*\[\s*#table\((.*?)\)\s*\]", main_typ_content, re.DOTALL)
+    if not m:
+        return []
+    body = m.group(1)
+    pairs = re.findall(r"\[([^\[\]]+)\]\s*,\s*\[([^\[\]]+)\]", body)
+    rows = []
+    for k, v in pairs:
+        if "Singkatan" in k or "Keterangan" in v:
+            continue
+        v_tex = re.sub(r"_([^_]+)_", r"\\emph{\1}", v.strip())
+        rows.append((k.strip(), v_tex))
+    return rows
+
 
 def main():
     root_dir = os.path.dirname(os.path.abspath(__file__))
     export_dir = os.path.join(root_dir, "latex-export")
+    if os.path.exists(export_dir):
+        shutil.rmtree(export_dir)
     os.makedirs(os.path.join(export_dir, "chapters"), exist_ok=True)
     os.makedirs(os.path.join(export_dir, "assets"), exist_ok=True)
 
-    # 1. Copy assets
+    # 1. Copy assets & render SVGs to PNG
     assets_src_dir = os.path.join(root_dir, "assets")
     if os.path.exists(assets_src_dir):
         for f in os.listdir(assets_src_dir):
             src_f = os.path.join(assets_src_dir, f)
-            if os.path.isfile(src_f):
+            if not os.path.isfile(src_f):
+                continue
+            if f.endswith(".svg"):
+                png_name = f[:-4] + ".png"
+                print(f"  - Merender assets/{f} -> latex-export/assets/{png_name}")
+                convert_svg_to_png(src_f, os.path.join(export_dir, "assets", png_name), root_dir)
+            else:
                 shutil.copy2(src_f, os.path.join(export_dir, "assets", f))
-                # also keep logo-itb at root of latex-export for backwards compatibility
-                if f == "logo-itb.jpg":
-                    shutil.copy2(src_f, os.path.join(export_dir, "logo-itb.jpg"))
 
     bib_src = os.path.join(root_dir, "references.bib")
     if os.path.exists(bib_src):
         shutil.copy2(bib_src, os.path.join(export_dir, "references.bib"))
+    bib_keys = extract_bib_keys(bib_src)
 
-    # 2. Extract metadata from main.typ
+    # 2. Extract metadata & active chapter includes from main.typ
     main_typ_path = os.path.join(root_dir, "main.typ")
+    with open(main_typ_path, "r", encoding="utf-8") as f:
+        main_content = f.read()
+
+    def extract_field(field, default=""):
+        m_str = re.search(rf'\b{field}:\s*"([^"]*)"', main_content)
+        if m_str:
+            return m_str.group(1)
+        m_blk = re.search(rf"\b{field}:\s*\[(.*?)\]", main_content, re.DOTALL)
+        if m_blk:
+            val = m_blk.group(1).strip()
+            return re.sub(r"_([^_]+)_", r"\\emph{\1}", val)
+        return default
+
     metadata = {
-        "title": "<JUDUL TUGAS AKHIR>",
-        "title_en": "<ENGLISH THESIS TITLE>",
-        "author": "<NAMA MAHASISWA>",
-        "nim": "135XXXXX",
-        "advisor1": "<Nama Pembimbing I, Gelar>",
-        "nip1": "<NIP Pembimbing I>",
-        "advisor2": "",
-        "nip2": "",
-        "date": "<Tanggal Pengesahan>",
-        "month_year": "<Bulan Tahun>",
-        "abstract_id": "",
-        "keywords_id": "Kata Kunci 1, Kata Kunci 2, Kata Kunci 3",
-        "abstract_en": "",
-        "keywords_en": "Keyword 1, Keyword 2, Keyword 3",
-        "preface": "",
+        "title": extract_field("title", "<JUDUL PROPOSAL TUGAS AKHIR>"),
+        "author": extract_field("author", "<NAMA MAHASISWA>"),
+        "nim": extract_field("nim", "<NIM MAHASISWA>"),
+        "advisor1": extract_field("advisor1", "<Nama Pembimbing>"),
+        "nip1": extract_field("nip1", "<NIP Pembimbing>"),
+        "advisor2": extract_field("advisor2", "none"),
+        "nip2": extract_field("nip2", "none"),
+        "date": extract_field("date", "<tanggal>"),
+        "month_year": extract_field("month-year", "<Bulan> <Tahun>"),
     }
+    glossary_rows = extract_glossary_rows(main_content)
 
-    if os.path.exists(main_typ_path):
-        with open(main_typ_path, "r", encoding="utf-8") as f:
-            content = f.read()
-
-        def extract_str(field):
-            m = re.search(r'\b' + field + r':\s*"([^"]*)"', content)
-            return m.group(1) if m else None
-
-        def extract_bracket(field):
-            m = re.search(r'\b' + field + r':\s*\[(.*?)\]\s*,?\s*\n', content, re.DOTALL)
-            return m.group(1).strip() if m else None
-
-        def extract_array(field):
-            m = re.search(r'\b' + field + r':\s*\((.*?)\)', content, re.DOTALL)
-            if m:
-                items = [x.strip().strip('"').strip("'") for x in m.group(1).split(",") if x.strip()]
-                return ", ".join(items)
-            return None
-
-        val = extract_str("title")
-        if val: metadata["title"] = val
-        val = extract_str("title-en")
-        if val: metadata["title_en"] = val
-        val = extract_str("author")
-        if val: metadata["author"] = val
-        val = extract_str("nim")
-        if val: metadata["nim"] = val
-        val = extract_str("advisor1")
-        if val: metadata["advisor1"] = val
-        val = extract_str("nip1")
-        if val: metadata["nip1"] = val
-        val = extract_str("advisor2")
-        if val: metadata["advisor2"] = val
-        val = extract_str("nip2")
-        if val: metadata["nip2"] = val
-        val = extract_str("date")
-        if val: metadata["date"] = val
-        val = extract_str("month-year")
-        if val: metadata["month_year"] = val
-
-        val = extract_bracket("abstract-id")
-        if val: metadata["abstract_id"] = val
-        val = extract_array("keywords-id")
-        if val: metadata["keywords_id"] = val
-
-        val = extract_bracket("abstract-en")
-        if val: metadata["abstract_en"] = val
-        val = extract_array("keywords-en")
-        if val: metadata["keywords_en"] = val
-
-        val = extract_bracket("preface")
-        if val: metadata["preface"] = val
-
-    # Convert Typst abstract/preface snippets to LaTeX
-    def typst_to_latex_snippet(text):
-        if not text:
-            return ""
-        # Quick clean of markdown/typst formatting for preamble snippets
-        clean = text.replace("\\<", "<").replace("\\>", ">")
-        p = subprocess.run(
-            ["pandoc", "--from", "typst", "--to", "latex"],
-            input=clean,
-            text=True,
-            capture_output=True,
-            check=False,
-        )
-        return p.stdout.strip() if p.returncode == 0 else clean
-
-    tex_abstract_id = typst_to_latex_snippet(metadata["abstract_id"])
-    tex_abstract_en = typst_to_latex_snippet(metadata["abstract_en"])
-    tex_preface = typst_to_latex_snippet(metadata["preface"])
-
-    # 3. Convert all chapter files using Pandoc
-    chapters_dir = os.path.join(root_dir, "chapters")
-    chapter_files = sorted(os.listdir(chapters_dir)) if os.path.exists(chapters_dir) else []
+    # Parse active #include "chapters/..." in order
+    all_includes = re.findall(r'#include\s+"(chapters/[^"]+\.typ)"', main_content)
     exported_main_chapters = []
     exported_appendix_chapters = []
 
-    for cf in chapter_files:
-        if not cf.endswith(".typ"):
-            continue
-        cpath = os.path.join(chapters_dir, cf)
+    for rel_path in all_includes:
+        cf = os.path.basename(rel_path)
+        cpath = os.path.join(root_dir, rel_path)
         out_name = cf[:-4] + ".tex"
         out_path = os.path.join(export_dir, "chapters", out_name)
-        print(f"  - Mengonversi chapters/{cf} -> chapters/{out_name}")
-        subprocess.run(
-            ["pandoc", "--from", "typst", "--to", "latex", "--top-level-division=chapter", cpath, "-o", out_path],
-            check=True
-        )
-        # Clean pandoc artifacts in the generated .tex
-        with open(out_path, "r", encoding="utf-8") as f:
-            tex_content = f.read()
+        print(f"  - Mengonversi {rel_path} -> chapters/{out_name}")
 
-        # Fix table definitions or unescaped brackets
-        tex_content = tex_content.replace("\\def\\LTcaptype{none}", "% LTcaptype")
-        tex_content = tex_content.replace("\\ul{", "\\underline{")
+        with open(cpath, "r", encoding="utf-8") as f:
+            raw_typ = f.read()
+        prep_typ = preprocess_typst_for_pandoc(raw_typ, bib_keys)
+
+        res = subprocess.run(
+            ["pandoc", "--from", "typst", "--to", "latex", "--top-level-division=chapter"],
+            input=prep_typ,
+            text=True,
+            capture_output=True,
+            check=True,
+        )
+        tex_content = postprocess_latex(res.stdout)
+
         with open(out_path, "w", encoding="utf-8") as f:
             f.write(tex_content)
 
@@ -155,203 +226,241 @@ def main():
         else:
             exported_main_chapters.append(f"chapters/{out_name}")
 
-    # 4. Generate master main.tex
-    advisor2_block = ""
+    # 3. Advisor block
     if metadata["advisor2"] and metadata["advisor2"] != "none":
-        advisor2_block = f"""
-    \\begin{{minipage}}{{0.45\\textwidth}}
-      \\centering
-      Pembimbing I,\\\\ [2.5cm]
-      \\underline{{{metadata['advisor1']}}}\\\\
-      NIP. {metadata['nip1']}
-    \\end{{minipage}}
-    \\hfill
-    \\begin{{minipage}}{{0.45\\textwidth}}
-      \\centering
-      Pembimbing II,\\\\ [2.5cm]
-      \\underline{{{metadata['advisor2']}}}\\\\
-      NIP. {metadata['nip2']}
-    \\end{{minipage}}
-"""
-    else:
-        advisor2_block = f"""
-    Pembimbing,\\\\ [2.5cm]
+        advisor_block = f"""
+  \\begin{{minipage}}{{0.45\\textwidth}}
+    \\centering
+    Pembimbing I,\\\\[2.4cm]
     \\underline{{{metadata['advisor1']}}}\\\\
     NIP. {metadata['nip1']}
+  \\end{{minipage}}
+  \\hfill
+  \\begin{{minipage}}{{0.45\\textwidth}}
+    \\centering
+    Pembimbing II,\\\\[2.4cm]
+    \\underline{{{metadata['advisor2']}}}\\\\
+    NIP. {metadata['nip2']}
+  \\end{{minipage}}
 """
+    else:
+        advisor_block = f"""
+  Bandung, {metadata['date']}\\\\
+  Mengetahui,\\\\
+  Pembimbing,\\\\[2.4cm]
+  \\underline{{{metadata['advisor1']}}}\\\\
+  NIP. {metadata['nip1']}
+"""
+
+    # Glossary table LaTeX
+    if glossary_rows:
+        rows_tex = "\n".join([f"    {k} & {v} \\\\" for k, v in glossary_rows])
+        glossary_tex = f"""\\begin{{longtable}}{{|p{{3.2cm}}|p{{\\dimexpr\\textwidth-3.2cm-4\\tabcolsep-3\\arrayrulewidth\\relax}}|}}
+  \\hline
+  \\textbf{{Singkatan}} & \\textbf{{Keterangan}} \\\\
+  \\hline
+  \\endhead
+{rows_tex}
+  \\hline
+\\end{{longtable}}"""
+    else:
+        glossary_tex = "\\begin{center}<jika diperlukan>\\end{center}"
 
     main_inputs = "\n".join([f"\\input{{{c}}}" for c in exported_main_chapters])
     appendix_inputs = "\n".join([f"\\input{{{c}}}" for c in exported_appendix_chapters])
 
-    main_tex_content = f"""\\documentclass[indonesian, 12pt, a4paper, onecolumn, oneside, final]{{report}}
+    main_tex = f"""\\documentclass[12pt, a4paper, onecolumn, oneside, final]{{report}}
 
 % ==============================================================================
-% Konfigurasi Format Naskah Tugas Akhir Sarjana Teknik Informatika ITB
+% Template Proposal Tugas Akhir (IF4091) Program Studi Teknik Informatika ITB
+% Diselaraskan dengan Template-Proposal-IF4091-Reguler-Individu-2026.docx
 % ==============================================================================
 
-\\usepackage[top=3cm, bottom=3cm, left=4cm, right=3cm]{{geometry}}
-\\usepackage{{mathptmx}}
+\\usepackage[top=3cm, bottom=3cm, left=4cm, right=3cm, footskip=0.6cm]{{geometry}}
+\\usepackage{{fontspec}}
+\\setmainfont{{Times New Roman}}
+
 \\usepackage{{setspace}}
-\\renewcommand{{\\baselinestretch}}{{1.5}}
+\\setstretch{{1.43}}
+\\setlength{{\\parindent}}{{0pt}}
+\\setlength{{\\parskip}}{{6pt}}
 
-\\usepackage[utf8]{{inputenc}}
-\\usepackage[T1]{{fontenc}}
-\\usepackage[indonesian]{{babel}}
+\\usepackage[english,indonesian]{{babel}}
 \\usepackage{{amsmath, amssymb}}
 \\usepackage{{graphicx}}
-\\usepackage{{longtable, booktabs}}
-\\usepackage{{calc}}
-\\usepackage{{array}}
+\\usepackage{{longtable, booktabs, array}}
 \\usepackage{{titlesec}}
-\\usepackage{{titletoc}}
-\\usepackage{{tocbibind}}
+\\usepackage{{tocloft}}
 \\usepackage{{caption}}
 \\usepackage{{hyperref}}
-\\usepackage[style=apa, backend=biber]{{biblatex}}
+\\hypersetup{{colorlinks=true, linkcolor=black, citecolor=black, urlcolor=black}}
+
+\\usepackage[style=authoryear, backend=biber, maxcitenames=2, maxbibnames=99, uniquename=false, uniquelist=false, language=english]{{biblatex}}
+\\DefineBibliographyStrings{{english}}{{andothers = {{dkk.}}}}
+\\renewbibmacro*{{name:andothers}}{{%
+  \\ifboolexpr{{
+    test {{\\ifnumequal{{\\value{{listcount}}}}{{\\value{{liststop}}}}}}
+    and
+    test \\ifmorenames
+  }}
+    {{\\ifnumgreater{{\\value{{liststop}}}}{{1}}
+       {{\\finalandcomma}}
+       {{}}%
+     \\andothersdelim\\printtext{{dkk.}}}}
+    {{}}}}
 \\addbibresource{{references.bib}}
 
-\\providecommand{{\\ul}}[1]{{\\underline{{#1}}}}
-\\newcounter{{none}}
+\\providecommand{{\\tightlist}}{{\\setlength{{\\itemsep}}{{0pt}}\\setlength{{\\parskip}}{{0pt}}}}
 
-% Format Bab & Bagian Standar Teknik Informatika ITB
+% Kedalaman penomoran & Daftar Isi
+\\setcounter{{secnumdepth}}{{3}}
+\\setcounter{{tocdepth}}{{2}}
+
+% Penomoran Bab & Subbab (Romawi-Arab)
 \\renewcommand{{\\thechapter}}{{\\Roman{{chapter}}}}
+\\renewcommand{{\\thesection}}{{\\thechapter.\\arabic{{section}}}}
+\\renewcommand{{\\thesubsection}}{{\\thesection.\\arabic{{subsection}}}}
+\\renewcommand{{\\thesubsubsection}}{{\\thesubsection.\\arabic{{subsubsection}}}}
+
+% Penomoran Gambar, Tabel, dan Persamaan berbasis Romawi Bab
+\\renewcommand{{\\thefigure}}{{\\thechapter.\\arabic{{figure}}}}
+\\renewcommand{{\\thetable}}{{\\thechapter.\\arabic{{table}}}}
+\\renewcommand{{\\theequation}}{{\\thechapter.\\arabic{{equation}}}}
+\\captionsetup{{labelsep=period, font=normalsize, justification=centering}}
+
+% Format Judul Bab & Subbab
 \\titleformat{{\\chapter}}[display]
-  {{\\large\\centering\\bfseries}}
-  {{\\MakeUppercase{{\\chaptertitlename}}\\ \\thechapter}}
-  {{0pt}}
-  {{\\large\\bfseries\\MakeUppercase}}
-\\titlespacing*{{\\chapter}}{{0pt}}{{-20pt}}{{18pt}}
+  {{\\fontsize{{14pt}}{{18pt}}\\selectfont\\centering\\bfseries}}
+  {{BAB \\thechapter}}
+  {{4pt}}
+  {{\\MakeUppercase}}
+\\titlespacing*{{\\chapter}}{{0pt}}{{-30pt}}{{38pt}}
 
 \\titleformat{{\\section}}
   {{\\normalfont\\normalsize\\bfseries}}
-  {{\\thesection.}}
+  {{\\thesection}}
   {{1em}}
   {{}}
-\\titlespacing*{{\\section}}{{0pt}}{{14pt}}{{4pt}}
+\\titlespacing*{{\\section}}{{0pt}}{{16pt}}{{4pt}}
 
 \\titleformat{{\\subsection}}
   {{\\normalfont\\normalsize\\bfseries}}
-  {{\\thesubsection.}}
+  {{\\thesubsection}}
   {{1em}}
   {{}}
+\\titlespacing*{{\\subsection}}{{0pt}}{{14pt}}{{6pt}}
+
+\\titleformat{{\\subsubsection}}
+  {{\\normalfont\\normalsize\\bfseries}}
+  {{\\thesubsubsection}}
+  {{1em}}
+  {{}}
+\\titlespacing*{{\\subsubsection}}{{0pt}}{{12pt}}{{6pt}}
+
+% Format Daftar Isi, Daftar Gambar, Daftar Tabel (Kapital semua & rata tengah)
+\\addto\\captionsindonesian{{%
+  \\renewcommand{{\\contentsname}}{{DAFTAR ISI}}%
+  \\renewcommand{{\\listfigurename}}{{DAFTAR GAMBAR}}%
+  \\renewcommand{{\\listtablename}}{{DAFTAR TABEL}}%
+}}
+\\renewcommand{{\\contentsname}}{{DAFTAR ISI}}
+\\renewcommand{{\\listfigurename}}{{DAFTAR GAMBAR}}
+\\renewcommand{{\\listtablename}}{{DAFTAR TABEL}}
+\\renewcommand{{\\cfttoctitlefont}}{{\\hfill\\fontsize{{14pt}}{{17pt}}\\selectfont\\bfseries}}
+\\renewcommand{{\\cftaftertoctitle}}{{\\hfill\\mbox{{}}}}
+\\renewcommand{{\\cftloftitlefont}}{{\\hfill\\fontsize{{14pt}}{{17pt}}\\selectfont\\bfseries}}
+\\renewcommand{{\\cftafterloftitle}}{{\\hfill\\mbox{{}}}}
+\\renewcommand{{\\cftlottitlefont}}{{\\hfill\\fontsize{{14pt}}{{17pt}}\\selectfont\\bfseries}}
+\\renewcommand{{\\cftafterlottitle}}{{\\hfill\\mbox{{}}}}
+\\renewcommand{{\\cftchappresnum}}{{BAB }}
+\\setlength{{\\cftchapnumwidth}}{{1.8cm}}
+\\renewcommand{{\\cftchapleader}}{{\\cftdotfill{{\\cftdotsep}}}}
+\\setlength{{\\cftfignumwidth}}{{2.8cm}}
+\\setlength{{\\cfttabnumwidth}}{{2.6cm}}
+\\renewcommand{{\\cftfigpresnum}}{{Gambar }}
+\\renewcommand{{\\cftfigaftersnum}}{{.}}
+\\renewcommand{{\\cfttabpresnum}}{{Tabel }}
+\\renewcommand{{\\cfttabaftersnum}}{{.}}
 
 \\begin{{document}}
 
 % ==============================================================================
-% 1. HALAMAN SAMPUL / COVER
+% SECTION 1: HALAMAN SAMPUL / COVER (Tanpa Nomor Halaman)
 % ==============================================================================
-\\pagenumbering{{roman}}
+\\newgeometry{{top=2.54cm, bottom=2.54cm, left=3.17cm, right=3.17cm}}
 \\thispagestyle{{empty}}
 \\begin{{center}}
-  {{\\large\\bfseries {metadata['title']}}} \\vfill
-  {{\\large\\bfseries LAPORAN TUGAS AKHIR}} \\vfill
-  {{\\normalsize Disusun sebagai syarat kelulusan tingkat sarjana}} \\vfill
-  {{\\normalsize Oleh}} \\\\[0.4em]
-  {{\\large\\bfseries {metadata['author']}}} \\\\[0.2em]
-  {{\\normalsize NIM : {metadata['nim']}}} \\vfill
-  \\includegraphics[height=3.5cm]{{logo-itb.jpg}} \\vfill
-  {{\\large\\bfseries
-  PROGRAM STUDI SARJANA TEKNIK INFORMATIKA\\\\
-  SEKOLAH TEKNIK ELEKTRO DAN INFORMATIKA\\\\
+  \\vspace*{{0.5cm}}
+  {{\\fontsize{{14pt}}{{19pt}}\\selectfont\\bfseries {metadata['title']}}}
+  \\vfill
+  {{\\normalsize\\bfseries Disusun sebagai syarat kelulusan mata kuliah\\\\IF4091/Penyusunan Proposal}}
+  \\vfill
+  {{\\normalsize\\bfseries Oleh}}\\\\[0.4cm]
+  {{\\fontsize{{14pt}}{{18pt}}\\selectfont\\bfseries {metadata['author']}\\\\NIM: {metadata['nim']}}}
+  \\vfill
+  \\includegraphics[height=3.6cm]{{assets/logo-itb-template.png}}
+  \\vfill
+  {{\\fontsize{{14pt}}{{19pt}}\\selectfont\\bfseries
+  PROGRAM STUDI TEKNIK INFORMATIKA\\\\
+  SEKOLAH TEKNIK ELEKTRO \\& INFORMATIKA\\\\
   INSTITUT TEKNOLOGI BANDUNG\\\\
   {metadata['month_year']}}}
 \\end{{center}}
 \\clearpage
+\\restoregeometry
 
 % ==============================================================================
-% 2. LEMBAR PENGESAHAN
+% SECTION 2: BAGIAN DEPAN / FRONTMATTER (Romawi Kecil: i, ii, ...)
 % ==============================================================================
-\\thispagestyle{{empty}}
+\\pagenumbering{{roman}}
+\\setcounter{{page}}{{1}}
+
+% --- HALAMAN i: LEMBAR PENGESAHAN ---
 \\begin{{center}}
-  {{\\large\\bfseries {metadata['title']}}} \\vfill
-  {{\\large\\bfseries LAPORAN TUGAS AKHIR}} \\vfill
-  {{\\normalsize Oleh}} \\\\[0.4em]
-  {{\\large\\bfseries {metadata['author']}}} \\\\[0.2em]
-  {{\\normalsize NIM : {metadata['nim']}}} \\\\[0.4em]
-  Program Studi Sarjana Teknik Informatika\\\\
-  Sekolah Teknik Elektro dan Informatika\\\\
-  Institut Teknologi Bandung \\vfill
-  Telah disetujui dan disahkan sebagai Laporan Tugas Akhir\\\\
-  di Bandung, pada tanggal {metadata['date']} \\vspace{{1cm}}
-  
-  {advisor2_block}
+  \\vspace*{{0.3cm}}
+  {{\\fontsize{{14pt}}{{19pt}}\\selectfont\\bfseries {metadata['title']}}}
+  \\vspace{{2.0cm}}
+
+  {{\\normalsize\\bfseries Oleh}}\\\\[0.4cm]
+  {{\\fontsize{{14pt}}{{18pt}}\\selectfont\\bfseries {metadata['author']}\\\\NIM: {metadata['nim']}}}\\\\[0.3cm]
+  {{\\normalsize\\bfseries Program Studi Teknik Informatika}}\\\\
+  {{\\normalsize Sekolah Teknik Elektro dan Informatika\\\\Institut Teknologi Bandung}}
+  \\vspace{{2.2cm}}
+
+{advisor_block}
 \\end{{center}}
 \\clearpage
 
-% ==============================================================================
-% 3. LEMBAR PERNYATAAN
-% ==============================================================================
-\\chapter*{{Lembar Pernyataan}}
-\\addcontentsline{{toc}}{{chapter}}{{LEMBAR PERNYATAAN}}
-Dengan ini saya menyatakan bahwa:
-\\begin{{enumerate}}
-  \\item Pengerjaan dan penulisan Laporan Tugas Akhir ini dilakukan tanpa menggunakan bantuan yang tidak dibenarkan.
-  \\item Segala bentuk kutipan dan acuan terhadap tulisan orang lain yang digunakan di dalam penyusunan laporan tugas akhir ini telah dituliskan dengan baik dan benar.
-  \\item Laporan Tugas Akhir ini belum pernah diajukan pada program pendidikan di perguruan tinggi mana pun.
-\\end{{enumerate}}
-Jika terbukti melanggar hal-hal di atas, saya bersedia dikenakan sanksi sesuai dengan Pelanggaran Peraturan Akademik dan Kemahasiswaan Institut Teknologi Bandung.
-
-\\vspace{{1.5cm}}
-\\begin{{flushright}}
-  Bandung, {metadata['date']}\\\\[2.5cm]
-  \\underline{{{metadata['author']}}}\\\\
-  NIM : {metadata['nim']}
-\\end{{flushright}}
-\\clearpage
-
-% ==============================================================================
-% 4. ABSTRAK INDONESIA
-% ==============================================================================
-\\setcounter{{page}}{{3}}
-\\chapter*{{Abstrak}}
-\\addcontentsline{{toc}}{{chapter}}{{ABSTRAK}}
-\\begin{{center}}
-  {{\\large\\bfseries {metadata['title']}}} \\\\[0.5em]
-  {{\\normalsize Oleh: {metadata['author']} (NIM : {metadata['nim']})}}
-\\end{{center}}
-\\vspace{{1em}}
-{tex_abstract_id}
-\\vspace{{1em}}
-
-\\noindent\\textbf{{Kata Kunci:}} {metadata['keywords_id']}
-\\clearpage
-
-% ==============================================================================
-% 5. ABSTRACT ENGLISH
-% ==============================================================================
-\\chapter*{{Abstract}}
-\\addcontentsline{{toc}}{{chapter}}{{ABSTRACT}}
-\\begin{{center}}
-  {{\\large\\bfseries {metadata['title_en']}}} \\\\[0.5em]
-  {{\\normalsize By: {metadata['author']} (NIM : {metadata['nim']})}}
-\\end{{center}}
-\\vspace{{1em}}
-{tex_abstract_en}
-\\vspace{{1em}}
-
-\\noindent\\textbf{{Keywords:}} {metadata['keywords_en']}
-\\clearpage
-
-% ==============================================================================
-% 6. KATA PENGANTAR
-% ==============================================================================
-\\chapter*{{Kata Pengantar}}
-\\addcontentsline{{toc}}{{chapter}}{{KATA PENGANTAR}}
-{tex_preface}
-\\clearpage
-
-% ==============================================================================
-% 7. DAFTAR ISI, DAFTAR GAMBAR, DAFTAR TABEL
-% ==============================================================================
+% --- DAFTAR ISI ---
 \\tableofcontents
 \\clearpage
+
+% --- DAFTAR GAMBAR ---
 \\listoffigures
 \\clearpage
+
+% --- DAFTAR TABEL ---
 \\listoftables
 \\clearpage
 
+% --- DAFTAR SINGKATAN ---
+\\begin{{center}}
+  {{\\fontsize{{14pt}}{{17pt}}\\selectfont\\bfseries DAFTAR SINGKATAN}}
+\\end{{center}}
+\\vspace{{0.5cm}}
+{glossary_tex}
+\\clearpage
+
+% --- DAFTAR ISTILAH ---
+\\begin{{center}}
+  {{\\fontsize{{14pt}}{{17pt}}\\selectfont\\bfseries DAFTAR ISTILAH}}
+\\end{{center}}
+\\vspace{{0.5cm}}
+\\begin{{center}}<jika diperlukan>\\end{{center}}
+\\clearpage
+
 % ==============================================================================
-% 8. BAGIAN UTAMA (BAB I - BAB V)
+% SECTION 3: BAGIAN UTAMA (Angka Arab: 1, 2, ...)
 % ==============================================================================
 \\pagenumbering{{arabic}}
 \\setcounter{{page}}{{1}}
@@ -359,19 +468,22 @@ Jika terbukti melanggar hal-hal di atas, saya bersedia dikenakan sanksi sesuai d
 {main_inputs}
 
 % ==============================================================================
-% 9. DAFTAR PUSTAKA
+% DAFTAR PUSTAKA
 % ==============================================================================
-\\printbibliography
+\\clearpage
+\\printbibliography[heading=bibintoc, title={{DAFTAR PUSTAKA}}]
 
 % ==============================================================================
-% 10. LAMPIRAN
+% LAMPIRAN
 % ==============================================================================
 \\appendix
-\\titleformat{{\\chapter}}[display]
-  {{\\large\\centering\\bfseries}}
-  {{LAMPIRAN \\thechapter}}
-  {{0pt}}
-  {{\\large\\bfseries\\MakeUppercase}}
+\\renewcommand{{\\thechapter}}{{\\Alph{{chapter}}}}
+\\titleformat{{\\chapter}}[hang]
+  {{\\fontsize{{14pt}}{{17pt}}\\selectfont\\bfseries}}
+  {{Lampiran \\thechapter.}}
+  {{0.5em}}
+  {{}}
+\\titlespacing*{{\\chapter}}{{0pt}}{{0pt}}{{12pt}}
 
 {appendix_inputs}
 
@@ -379,9 +491,10 @@ Jika terbukti melanggar hal-hal di atas, saya bersedia dikenakan sanksi sesuai d
 """
 
     with open(os.path.join(export_dir, "main.tex"), "w", encoding="utf-8") as f:
-        f.write(main_tex_content)
+        f.write(main_tex)
 
-    print(f"==> Selesai! Dokumen LaTeX lengkap ITB tersimpan di: {export_dir}")
+    print(f"==> Selesai! Dokumen LaTeX lengkap tersimpan di: {export_dir}")
+
 
 if __name__ == "__main__":
     main()
