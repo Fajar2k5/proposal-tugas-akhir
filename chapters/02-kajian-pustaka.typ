@@ -33,13 +33,19 @@ Desain VGG-16 @simonyan2015vgg memperkenalkan pola arsitektur jaringan konvolusi
 
 Pada ranah pembangkitan citra, arsitektur U-Net @ronneberger2015unet menawarkan struktur CNN simetris berbentuk _encoder-decoder_ yang awalnya dikembangkan untuk segmentasi citra. _Encoder_ menurunkan resolusi spasial untuk menangkap konteks semantik, sedangkan _decoder_ memulihkan resolusi spasial secara bertahap. Pada U-Net, _skip-connection_ menghubungkan peta fitur dari _encoder_ langsung ke _decoder_ melewati berbagai level resolusi agar detail spasial beresolusi tinggi tetap terjaga. Kemampuan preservasi spasial tersebut menjadikan U-Net komponen inti dari model difusi modern.
 
-=== _Recurrent Neural Network_ (RNN) dan _Long Short-Term Memory_ (LSTM)
+=== _Recurrent Neural Network_ (RNN), _Long Short-Term Memory_ (LSTM), dan LSTM Autoregresif
 
 _Recurrent Neural Network_ (RNN) merupakan arsitektur _artificial neural network_ untuk pemrosesan data sekuensial yang mempertahankan informasi dari langkah waktu atau urutan sebelumnya. Walaupun efektif pada sekuens pendek, RNN mengalami kendala _vanishing gradient_ dan _exploding gradient_ pada data dengan ketergantungan jarak jauh.
 
 Untuk mengatasi kendala tersebut, #cite(<hochreiter1997lstm>, form: "prose") merancang _Long Short-Term Memory_ (LSTM) yang melengkapi arsitektur RNN dengan mekanisme _cell state_ serta tiga pengendali, yaitu _forget gate_, _input gate_, dan _output gate_. Struktur ini memungkinkan jaringan mengatur informasi yang perlu dipertahankan, diperbarui, atau dibuang sepanjang pemrosesan sekuensial.
 
-Pada domain pemrosesan bahasa alami dan steganografi linguistik @yang2019rnnstega, LSTM dimanfaatkan untuk memprediksi distribusi probabilitas token berikutnya berdasarkan rangkaian token sebelumnya guna mengodekan deretan bit rahasia.
+Pada pemodelan sekuens generatif dan steganografi berbasis urutan label @yang2019rnnstega @cao2020coverless, LSTM dioperasikan secara autoregresif. Dalam skema LSTM autoregresif, distribusi probabilitas gabungan dari suatu urutan atribut $l_1, l_2, dots, l_N$ difaktorisasi menjadi hasil kali probabilitas bersyarat tiap atribut terhadap seluruh atribut sebelumnya, sebagaimana dirumuskan pada @eq-lstm-ar.
+
+$ p(l_1, l_2, dots, l_N) = product_(n=1)^N p(l_n | l_1, l_2, dots, l_(n-1)) $ <eq-lstm-ar>
+
+Keluaran pada langkah ke-$(n-1)$ menjadi masukan bagi langkah ke-$n$, sehingga korelasi ko-okurensi alami antarlabel pada _dataset_ pelatihan dapat dimodelkan secara runtut.
+
+Keunggulan utama satu model LSTM autoregresif pada sistem CIS adalah sifat pemetaannya yang sepenuhnya deterministik @cao2020coverless. Ketika atribut pertama $l_1$ telah ditetapkan, pada setiap slot atribut ke-$n$ yang membawa $m$ bit pesan rahasia, model mengurutkan kandidat atribut berdasarkan probabilitas bersyarat tertinggi, mengambil $2^m$ kandidat teratas, lalu memilih label sesuai indeks desimal segmen bit pesan. Pada sisi penerima, model LSTM autoregresif yang sama persis menerima urutan label atribut hasil ekstraksi citra, membangkitkan kembali daftar $2^m$ kandidat teratas yang identik pada setiap langkah, dan memulihkan indeks biner aslinya tanpa memerlukan model terpisah antara sisi pengirim dan penerima.
 
 === _Autoencoder_ dan _Variational Autoencoder_ (VAE)
 
@@ -47,7 +53,11 @@ _Autoencoder_ adalah arsitektur _unsupervised artificial neural network_ yang te
 
 === Mekanisme _Attention_, _Transformer_, _Vision Transformer_, dan CLIP
 
-_Transformer_ diperkenalkan oleh #cite(<vaswani2017attention>, form: "prose") untuk memodelkan ketergantungan global antarelemen sekuensial secara paralel tanpa operasi rekurensi seperti pada RNN. Komponen inti _Transformer_ adalah mekanisme _Scaled Dot-Product Attention_ yang menghitung bobot relevansi antara representasi _Query_ ($Q$), _Key_ ($K$), dan _Value_ ($V$). Mekanisme ini memiliki dua varian utama pada pemrosesan multimodal dan _computer vision_. Varian pertama adalah _Self-Attention_, yaitu kondisi ketika $Q$, $K$, dan $V$ berasal dari sekuens yang sama untuk menangkap hubungan konteks jarak jauh antartoken. Varian kedua adalah _Cross-Attention_, yaitu ketika $Q$ berasal dari satu modalitas (misalnya peta fitur spasial citra), sedangkan $K$ dan $V$ berasal dari modalitas lain (misalnya _embedding_ teks atau _tag_).
+_Transformer_ diperkenalkan oleh #cite(<vaswani2017attention>, form: "prose") untuk memodelkan ketergantungan global antarelemen sekuensial secara paralel tanpa operasi rekurensi seperti pada RNN. Komponen inti _Transformer_ adalah mekanisme _Scaled Dot-Product Attention_ yang menghitung bobot relevansi antara representasi _Query_ ($Q$), _Key_ ($K$), dan _Value_ ($V$) dengan faktor skala dimensi $d_k$ seperti dinyatakan pada @eq-attention.
+
+$ "Attention"(Q, K, V) = "softmax"((Q K^T) / sqrt(d_k)) V $ <eq-attention>
+
+Mekanisme ini memiliki dua varian utama pada pemrosesan multimodal dan _computer vision_. Varian pertama adalah _Self-Attention_, yaitu kondisi ketika $Q$, $K$, dan $V$ berasal dari sekuens yang sama untuk menangkap hubungan konteks jarak jauh antartoken. Varian kedua adalah _Cross-Attention_, yaitu ketika $Q$ berasal dari satu modalitas (misalnya peta fitur spasial citra), sedangkan $K$ dan $V$ berasal dari modalitas lain (misalnya _embedding_ teks atau _tag_).
 
 Keberhasilan _Transformer_ pada pemrosesan teks mendorong adaptasinya ke domain _computer vision_ melalui _Vision Transformer_ (ViT) @dosovitskiy2021vit. ViT memecah citra masukan menjadi potongan kecil (_image patches_), memproyeksikannya menjadi urutan token linier, menambahkan _positional embedding_, lalu memprosesnya melalui blok _encoder Transformer_ standar dengan _Self-Attention_. Prinsip desain ViT tersebut menginspirasi arsitektur klasifikasi visual modern seperti ConvNeXt dan _Swin Transformer_.
 
@@ -65,7 +75,9 @@ Hingga saat ini, telah banyak model generatif yang dikembangkan secara khusus un
 
 === _Generative Adversarial Networks_ (GAN) dan _Conditional GAN_ (CGAN)
 
-_Generative Adversarial Networks_ (GAN) @goodfellow2014gan adalah model generatif yang melatih dua _artificial neural network_, yaitu _Generator_ dan _Discriminator_, secara bersamaan melalui interaksi _min-max adversarial_. _Generator_ bertugas mengubah vektor derau acak menjadi citra sintetis yang menyerupai distribusi data asli, sedangkan _Discriminator_ bertugas membedakan antara citra asli dari _dataset_ pelatihan dan citra sintetis buatan _Generator_.
+_Generative Adversarial Networks_ (GAN) @goodfellow2014gan adalah model generatif yang melatih dua _artificial neural network_, yaitu _Generator_ dan _Discriminator_, secara bersamaan melalui interaksi _min-max adversarial_. _Generator_ bertugas mengubah vektor derau acak $z$ menjadi citra sintetis yang menyerupai distribusi data asli $p_"data" (x)$, sedangkan _Discriminator_ bertugas membedakan antara citra asli dari _dataset_ pelatihan dan citra sintetis buatan _Generator_. Fungsi objektif _min-max_ GAN dirumuskan pada @eq-gan.
+
+$ min_G max_D V(D, G) = EE_(x ~ p_"data" (x))[log D(x)] + EE_(z ~ p_z (z))[log(1 - D(G(z)))] $ <eq-gan>
 
 Pada formulasi GAN standar, citra yang dibangkitkan tidak dapat dikendalikan karena hanya bergantung pada vektor derau. Untuk mengarahkan hasil pembangkitan, #cite(<mirza2014cgan>, form: "prose") memperkenalkan _Conditional GAN_ (CGAN) yang menyertakan vektor kondisi eksternal (seperti label kelas atau atribut) sebagai masukan tambahan bagi _Generator_ maupun _Discriminator_. Penambahan kondisi ini memungkinkan _Generator_ menyintesis citra yang spesifik sesuai karakteristik atribut yang diinginkan.
 
@@ -85,19 +97,35 @@ Berbeda dengan metode interpolasi atau regresi piksel konvensional yang hanya me
 
 _Diffusion model_ @ho2020ddpm adalah kelas model generatif _parameterized_ berbasis rantai Markov (_Markov chain_) yang dilatih menggunakan _variational inference_ untuk menghasilkan sampel citra berkualitas tinggi melalui transisi bertahap. Kerangka kerja DDPM terdiri atas dua tahapan utama, yaitu proses maju (_forward/diffusion process_) dan proses mundur (_reverse/denoising process_).
 
-Pada _forward process_, citra asli dirusak secara bertahap dengan menambahkan derau _Gaussian_ sesuai _variance schedule_ hingga sinyal citra berubah menjadi derau _Gaussian_ murni. Sebaliknya, pada _reverse process_, _artificial neural network_ berarsitektur U-Net dilatih untuk membalikkan proses penambahan derau tersebut langkah demi langkah hingga merekonstruksi citra bersih. Alih-alih memprediksi distribusi citra secara langsung, jaringan U-Net dilatih untuk mengestimasi komponen derau yang ditambahkan pada langkah tertentu dengan meminimalkan fungsi objektif. Dibandingkan dengan arsitektur GAN, pelatihan model difusi jauh lebih stabil karena berbasis optimasi _likelihood_ langsung, tidak memerlukan penyeimbangan antara _Generator_ dan _Discriminator_, serta bebas dari fenomena _mode collapse_ yang kerap membatasi keragaman citra pada GAN.
+Pada _forward process_, citra asli dirusak secara bertahap dengan menambahkan derau _Gaussian_ sesuai _variance schedule_ hingga sinyal citra berubah menjadi derau _Gaussian_ murni. Sebaliknya, pada _reverse process_, _artificial neural network_ berarsitektur U-Net dilatih untuk membalikkan proses penambahan derau tersebut langkah demi langkah hingga merekonstruksi citra bersih. Alih-alih memprediksi distribusi citra secara langsung, jaringan U-Net $epsilon_theta$ dilatih untuk mengestimasi komponen derau $epsilon$ yang ditambahkan pada langkah waktu $t$ dengan jadwal varians kumulatif $overline(alpha)_t$ menggunakan fungsi objektif pada @eq-ddpm.
+
+$ L_"simple" (theta) = EE_(t, x_0, epsilon)[norm(epsilon - epsilon_theta (sqrt(overline(alpha)_t) x_0 + sqrt(1 - overline(alpha)_t) epsilon, t))^2] $ <eq-ddpm>
+
+Dibandingkan dengan arsitektur GAN, pelatihan model difusi jauh lebih stabil karena berbasis optimasi _likelihood_ langsung, tidak memerlukan penyeimbangan antara _Generator_ dan _Discriminator_, serta bebas dari fenomena _mode collapse_ yang kerap membatasi keragaman citra pada GAN.
 
 === _Latent Diffusion Models_ (LDM) / _Stable Diffusion_
 
 Operasi difusi pada DDPM standar berlangsung langsung di ruang piksel berdimensi tinggi sehingga membutuhkan sumber daya komputasi dan waktu inferensi yang sangat besar. Untuk mengatasi hambatan efisiensi tersebut, #cite(<rombach2022ldm>, form: "prose") memperkenalkan _Latent Diffusion Models_ (LDM) atau yang dikenal sebagai _Stable Diffusion_. LDM menggunakan _Variational Autoencoder_ (VAE) perseptual yang terdiri atas _Encoder_ untuk mengompresi citra masukan ke dalam ruang representasi laten berdimensi lebih rendah, serta _Decoder_ untuk merekonstruksi kembali citra ke ruang piksel.
 
-Untuk mengendalikan proses sintesis citra berdasarkan kondisi masukan (seperti _prompt_ teks atau kumpulan _tag_ atribut karakter anime), LDM menyisipkan lapisan _Cross-Attention_ ke dalam arsitektur U-Net @rombach2022ldm. Kondisi masukan tersebut terlebih dahulu diproyeksikan oleh _domain-specific encoder_ (seperti _text encoder_ CLIP), kemudian dipetakan ke lapisan _intermediate_ U-Net melalui mekanisme _Cross-Attention_. Mekanisme ini menyelaraskan setiap token atribut langsung ke area spasial yang relevan pada setiap langkah _denoising_, sehingga LDM mampu menyintesis citra beresolusi tinggi secara langsung dalam satu tahap.
+Untuk mengendalikan proses sintesis citra berdasarkan kondisi masukan (seperti _prompt_ teks atau kumpulan _tag_ atribut karakter anime), LDM menyisipkan lapisan _Cross-Attention_ ke dalam arsitektur U-Net @rombach2022ldm. Kondisi masukan tersebut terlebih dahulu diproyeksikan oleh _domain-specific encoder_ (seperti _text encoder_ CLIP), kemudian dipetakan ke lapisan _intermediate_ U-Net melalui mekanisme _Cross-Attention_. Mekanisme ini menyelaraskan setiap token atribut langsung ke area spasial yang relevan pada setiap langkah _denoising_, dengan fungsi objektif pelatihan pada ruang laten $z_t = cal(E)(x)$ dan kondisi $tau_theta (y)$ yang dirumuskan pada @eq-ldm, sehingga LDM mampu menyintesis citra beresolusi tinggi secara langsung dalam satu tahap.
 
-=== Model LDM _Pretrained_ untuk Domain Ilustrasi Anime
+$ L_"LDM" = EE_(cal(E)(x), y, epsilon ~ cal(N)(0, 1), t)[norm(epsilon - epsilon_theta (z_t, t, tau_theta (y)))_2^2] $ <eq-ldm>
 
-Model dasar _Stable Diffusion_ (seperti SD v1.4 dan v1.5) dilatih pada _dataset_ foto dan ilustrasi umum sehingga kurang presisi dalam memahami kosakata _tag_ anime ala Danbooru maupun gaya visual ilustrasi dua dimensi secara konsisten. Untuk kebutuhan sintesis karakter anime beresolusi $512 times 512$ piksel yang akurat terhadap _tag_ atribut, diperlukan bobot model LDM _pretrained_ berbasis _Stable Diffusion_ 1.5 yang telah melalui proses _fine-tuning_ khusus pada _dataset_ ilustrasi anime beranotasi _tag_ Danbooru.
+=== Model LDM _Pretrained_ untuk Domain Citra Anime
 
-Sejumlah model spesifik berbasis _Stable Diffusion_ 1.5 yang telah tersedia di ekosistem _open source_ antara lain _Waifu Diffusion v1.4_ (`hakurei/waifu-diffusion-v1-4`) @mercurio2022waifu, _Anything V3.0_ (`Linaqruf/anything-v3.0`) @linaqruf2022anything, dan _Counterfeit-V2.5_ (`gsdf/Counterfeit-V2.5`) @gsdf2023counterfeit. _Waifu Diffusion v1.4_ merupakan salah satu model pionir yang melalui proses _fine-tuning_ secara khusus pada _dataset_ ilustrasi bergaya anime dengan _tag_ Danbooru pada resolusi $512 times 512$ piksel. _Anything V3.0_ dikembangkan untuk menghasilkan ilustrasi anime dua dimensi berdetail tinggi dengan kesesuaian yang baik terhadap kombinasi _tag_ Danbooru, sedangkan _Counterfeit-V2.5_ berfokus pada ketajaman garis wajah, pencahayaan bersih, serta reproduksi detail aksesori wajah karakter secara konsisten pada resolusi $512 times 512$ piksel.
+Model dasar _Stable Diffusion_ (seperti SD v1.4 dan v1.5) dilatih pada _dataset_ foto dan ilustrasi umum sehingga kurang presisi dalam memahami kosakata _tag_ anime ala Danbooru maupun gaya visual ilustrasi dua dimensi secara konsisten. Untuk kebutuhan sintesis karakter anime beresolusi $512 times 512$ piksel yang akurat terhadap _tag_ atribut, diperlukan bobot model LDM _pretrained_ berbasis _Stable Diffusion_ 1.5 yang telah melalui proses _fine-tuning_ khusus pada _dataset_ ilustrasi anime beranotasi _tag_ Danbooru. Berikut adalah tiga kandidat model LDM domain citra anime _open source_ yang relevan dalam literatur.
+
+==== _MeinaMix_
+
+_MeinaMix_ @meina2023meinamix merupakan model LDM domain ilustrasi anime berbasis _Stable Diffusion_ 1.5 yang dirancang untuk menghasilkan garis ilustrasi (_lineart_) yang bersih, kontras warna yang tegas, serta responsivitas tinggi terhadap kombinasi _tag_ Danbooru pada resolusi _native_ $512 times 512$ piksel. Karakteristik garis yang bersih dan pemisahan atribut wajah yang jelas pada _MeinaMix_ mendukung ketajaman visual sekaligus kemudahan pembacaan atribut oleh model _auto-tagger_ pada sistem CIS.
+
+==== _Anything V5_
+
+_Anything V5_ @windfromtheeast2023anythingv5 merupakan penerus generasi sebelumnya dalam seri _Anything_ yang berfokus pada gaya ilustrasi anime dua dimensi berdetail tinggi dengan integritas struktur anatomi wajah dan ketebalan _lineart_ yang lebih stabil pada resolusi _native_ $512 times 512$ piksel. Model ini memiliki kepatuhan yang kuat terhadap kosakata _tag_ Danbooru untuk merepresentasikan kombinasi warna rambut, warna mata, ekspresi, dan aksesori secara konsisten.
+
+==== _Counterfeit-V3.0_
+
+_Counterfeit-V3.0_ @gsdf2023counterfeit merupakan pengembangan lanjutan dari seri _Counterfeit_ berbasis _Stable Diffusion_ 1.5 yang menekankan ketajaman detail mata, pencahayaan bersih, serta reproduksi aksesori wajah berukuran kecil (seperti kacamata, topi, dan perhiasan) pada resolusi _native_ $512 times 512$ piksel. Kepatuhannya terhadap _tag_ atribut Danbooru menjadikannya kandidat potensial untuk menjaga keterbacaan atribut kecil oleh ekstraktor pada sisi penerima.
 
 === Pengendalian Spasial dengan ControlNet
 
@@ -121,13 +149,23 @@ Danbooru @branwen2015danbooru adalah basis data komunitas berskala besar yang me
 
 _Illustration2Vec_ @saito2015i2v adalah model CNN _pretrained_ berbasis arsitektur VGG-16 yang dilatih pada _dataset_ citra ilustrasi untuk mengekstraksi representasi vektor semantik berdimensi 4.096 serta memprediksi nilai probabilitas kemunculan 512 _tag_ atribut visual karakter anime @cao2020coverless @rehman2024coverless. Pada sistem CIS karya #cite(<cao2020coverless>, form: "prose") dan #cite(<rehman2024coverless>, form: "prose"), _Illustration2Vec_ memegang dua peran utama. Pertama, pada tahap persiapan data pelatihan, _Illustration2Vec_ digunakan untuk menyeleksi dan melabeli atribut wajah yang memiliki frekuensi kemunculan tinggi pada _dataset_ guna membangun kosakata label bagi pelatihan LSTM dan ACGAN. Kedua, pada sisi penerima, setelah citra karakter anime diambil dari matriks _grid_ berdasarkan urutan indeks kunci rahasia bersama, _Illustration2Vec_ mendeteksi kombinasi label atribut pada setiap wajah karakter agar dapat didekode menjadi deretan biner pesan rahasia asli @cao2020coverless @rehman2024coverless.
 
-=== DeepDanbooru dan WD-v1.4
+=== Model _Auto-Tagger_ Modern Domain Citra Anime
 
-Model _Illustration2Vec_ @saito2015i2v yang digunakan oleh #cite(<cao2020coverless>, form: "prose") dan #cite(<rehman2024coverless>, form: "prose") dibangun di atas arsitektur CNN generasi awal dan hanya mengenali 512 label atribut dengan akurasi terbatas pada fitur berukuran kecil. Seiring berkembangnya ukuran _dataset_ komunitas ilustrasi anime seperti Danbooru @branwen2015danbooru yang memuat jutaan citra beranotasi puluhan ribu _tag_, dikembangkanlah sistem klasifikasi _multi-label_ khusus ilustrasi anime yang lebih mutakhir. DeepDanbooru @kim2019deepdanbooru adalah model estimasi _tag_ (_auto-tagger_) yang mengadopsi arsitektur ResNet @he2016resnet dan dilatih pada jutaan citra beranotasi dari _dataset_ Danbooru. Penggunaan _residual skip-connections_ pada ResNet memungkinkan pelatihan jaringan yang lebih dalam tanpa mengalami masalah _vanishing gradient_, sehingga DeepDanbooru mampu mempelajari representasi fitur visual yang lebih kompleks dibandingkan _Illustration2Vec_.
+Model _Illustration2Vec_ @saito2015i2v yang digunakan oleh #cite(<cao2020coverless>, form: "prose") dan #cite(<rehman2024coverless>, form: "prose") dibangun di atas arsitektur CNN generasi awal dan hanya mengenali 512 label atribut dengan akurasi terbatas pada fitur berukuran kecil. Seiring berkembangnya ukuran _dataset_ komunitas ilustrasi anime seperti Danbooru @branwen2015danbooru yang memuat jutaan citra beranotasi puluhan ribu _tag_, dikembangkanlah beberapa kandidat model _auto-tagger multi-label_ modern yang dilatih menggunakan fungsi kerugian _Binary Cross-Entropy_ (BCE) untuk $K$ kelas _tag_ atribut sebagaimana dirumuskan pada @eq-bce, dengan $y_k in {0, 1}$ menyatakan label kebenaran dasar dan $hat(y)_k$ menyatakan probabilitas prediksi model.
 
-Generasi _auto-tagger_ modern dari seri _Waifu Diffusion v1.4_ (WD-v1.4) mengadopsi arsitektur visi komputer yang lebih mutakhir. Salah satunya adalah arsitektur ConvNeXt @liu2022convnext pada `wd-v1-4-convnext-tagger-v2` @smilingwolf2023convnext yang memodernisasi struktur CNN murni menggunakan prinsip desain _Vision Transformer_, seperti _depthwise separable convolutions_, _kernel_ berukuran besar ($7 times 7$), dan blok _inverted bottleneck_. Model _auto-tagger_ modern lainnya adalah `wd-v1-4-swinv2-tagger-v2` @smilingwolf2023swinv2 yang menggunakan arsitektur _Swin Transformer_ @liu2021swin. Model ini membangun peta fitur hierarkis dan menghitung _self-attention_ di dalam jendela lokal yang bergeser (_shifted windows_). Mekanisme _shifted window self-attention_ memungkinkan model menangkap hubungan konteks global maupun detail lokal beresolusi tinggi (seperti aksesori kecil pada wajah anime) dengan kompleksitas komputasi yang tetap linier terhadap ukuran citra.
+$ cal(L)_"BCE" = - 1/K sum_(k=1)^K (y_k log hat(y)_k + (1 - y_k) log(1 - hat(y)_k)) $ <eq-bce>
 
-Kedua model seri WD-v1.4 tersebut dilatih pada jutaan citra Danbooru dengan fungsi kerugian _Binary Cross-Entropy_ (BCE) untuk ribuan _tag_ atribut. Kemampuan deteksi atribut dengan _Precision_, _Recall_, dan _F1-Score_ yang lebih tinggi pada _auto-tagger_ modern ini berperan dalam meminimalkan kesalahan pembacaan label pada sisi penerima, sehingga mampu menekan nilai _Bit Error Rate_ (BER) sistem steganografi.
+==== DeepDanbooru
+
+DeepDanbooru @kim2019deepdanbooru merupakan model estimasi _tag_ (_auto-tagger_) domain ilustrasi anime yang mengadopsi arsitektur ResNet @he2016resnet dan dilatih pada jutaan citra beranotasi dari _dataset_ Danbooru @branwen2015danbooru. Penggunaan _residual skip-connection_ pada ResNet memungkinkan pelatihan jaringan yang jauh lebih dalam tanpa mengalami masalah _vanishing gradient_, sehingga DeepDanbooru mampu mempelajari representasi fitur visual yang lebih kaya dibandingkan _Illustration2Vec_.
+
+==== WD ConvNeXt v3
+
+Model wd-convnext-tagger-v3 @smilingwolf2024convnext merupakan generasi ketiga seri _Waifu Diffusion Tagger_ yang mengadopsi arsitektur ConvNeXt @liu2022convnext dengan pelatihan pada _dataset_ Danbooru versi terbaru (hingga sekitar 7,2 juta ID citra) serta penyeimbangan fungsi kerugian berbasis frekuensi _tag_ untuk mengatasi _class imbalance_ pada atribut jarang. Arsitektur ConvNeXt memodernisasi struktur CNN murni menggunakan prinsip desain _Vision Transformer_, seperti _depthwise separable convolutions_, ukuran _kernel_ besar ($7 times 7$), dan blok _inverted bottleneck_, guna memperluas bidang reseptif serta meningkatkan presisi deteksi atribut visual pada citra anime.
+
+==== WD SwinV2 v3
+
+Model wd-swinv2-tagger-v3 @smilingwolf2024swinv2 merupakan varian generasi ketiga berbasis arsitektur _Swin Transformer_ @liu2021swin yang turut dilatih pada _dataset_ Danbooru v3 dengan strategi penskalaan kerugian berbasis frekuensi _tag_. Model ini membangun peta fitur hierarkis dan menghitung _self-attention_ di dalam jendela lokal yang bergeser (_shifted windows_). Mekanisme _shifted window self-attention_ memungkinkan model menangkap hubungan konteks global sekaligus detail lokal beresolusi tinggi, seperti aksesori wajah berukuran kecil, dengan kompleksitas komputasi linier terhadap ukuran citra. Kemampuan deteksi atribut dengan _Precision_, _Recall_, dan _F1-Score_ yang tinggi pada kandidat _auto-tagger_ modern ini berperan penting dalam menekan nilai _Bit Error Rate_ (BER) pada sisi penerima.
 
 == Metrik Evaluasi Sistem _Coverless Image Steganography_
 
@@ -135,7 +173,11 @@ Terdapat sejumlah metrik kuantitatif yang digunakan untuk mengukur dan mengevalu
 
 === Kapasitas Penyembunyian (_Hiding Capacity_)
 
-Kapasitas penyembunyian (_hiding capacity_) menyatakan jumlah total bit informasi rahasia yang dapat ditampung di dalam satu citra _stego_. Nilai kapasitas ini dihitung dari jumlah bit yang diwakili oleh satu citra karakter anime ($B_"char"$) dikalikan dengan jumlah total karakter anime yang disusun di dalam matriks _grid_ berukuran $N times N$ @cao2020coverless @rehman2024coverless. Apabila panjang pesan rahasia yang hendak dikirimkan adalah $C$ bit dan setiap karakter anime mampu mengodekan $B_"char"$ bit (misalnya 14 bit pada #cite(<cao2020coverless>, form: "prose") atau 17 bit pada #cite(<rehman2024coverless>, form: "prose")), maka dimensi minimum matriks _grid_ $N$ ditentukan oleh:
+Kapasitas penyembunyian (_hiding capacity_) menyatakan jumlah total bit informasi rahasia yang dapat ditampung di dalam satu citra _stego_. Nilai kapasitas total $C_"total"$ dihitung dari jumlah bit yang diwakili oleh satu citra karakter anime ($B_"char"$) dikalikan dengan jumlah total karakter anime pada matriks _grid_ berukuran $N times N$ seperti pada @eq-capacity @cao2020coverless @rehman2024coverless.
+
+$ C_"total" = B_"char" times N^2 $ <eq-capacity>
+
+Sebaliknya, apabila panjang pesan rahasia yang hendak dikirimkan adalah $C$ bit dan setiap karakter anime mampu mengodekan $B_"char"$ bit (misalnya 14 bit pada #cite(<cao2020coverless>, form: "prose") atau 17 bit pada #cite(<rehman2024coverless>, form: "prose")), maka dimensi minimum matriks _grid_ $N$ ditentukan oleh @eq-grid-size.
 
 $ N >= ceil(sqrt(C / B_"char")) $ <eq-grid-size>
 
@@ -145,29 +187,43 @@ Metrik kejelasan citra (_image clarity_) tanpa referensi digunakan untuk memasti
 
 ==== _Tenengrad Gradient Function_
 
-Metrik ini mengukur ketajaman tepi citra dengan mengekstraksi gradien horizontal dan vertikal menggunakan operator konvolusi Sobel @cao2020coverless.
+Metrik ini mengukur ketajaman tepi citra dengan mengekstraksi gradien horizontal $G_x (x, y)$ dan vertikal $G_y (x, y)$ menggunakan operator konvolusi Sobel @cao2020coverless sebagaimana dirumuskan pada @eq-tenengrad.
+
+$ D_"Tenengrad" = sum_x sum_y (G_x (x, y)^2 + G_y (x, y)^2) $ <eq-tenengrad>
 
 ==== _Variance Function_
 
-Metrik ini mengukur dispersi tingkat keabuan citra terhadap rata-rata intensitas piksel. Semakin murni citra, semakin kecil nilai variansnya @cao2020coverless @rehman2024coverless.
+Metrik ini mengukur dispersi tingkat keabuan citra $I(x, y)$ terhadap rata-rata intensitas piksel $mu$ seperti pada @eq-variance. Semakin murni citra, semakin kecil nilai variansnya @cao2020coverless @rehman2024coverless.
+
+$ D_"Variance" = sum_x sum_y (I(x, y) - mu)^2 $ <eq-variance>
 
 ==== _Vollath Function_
 
-Metrik ini mengukur kemurnian dan ketajaman fokus citra berbasis autokorelasi piksel tetangga yang lebih tangguh terhadap keberadaan derau dibandingkan fungsi varians biasa @cao2020coverless @rehman2024coverless.
+Metrik ini mengukur kemurnian dan ketajaman fokus citra berbasis autokorelasi piksel tetangga yang lebih tangguh terhadap keberadaan derau dibandingkan fungsi varians biasa @cao2020coverless @rehman2024coverless, sebagaimana ditunjukkan pada @eq-vollath.
+
+$ D_"Vollath" = sum_x sum_y I(x, y) dot I(x + 1, y) - sum_x sum_y I(x, y) dot I(x + 2, y) $ <eq-vollath>
 
 ==== _Sum of Modulus of gray Difference_ (SMD) dan _Entropy Function_
 
-SMD mengukur kejelasan citra berdasarkan akumulasi selisih intensitas piksel yang berdekatan (komponen frekuensi tinggi), sedangkan _Entropy_ ($H$) mengukur kekayaan informasi distribusi keabuan citra @cao2020coverless.
+SMD mengukur kejelasan citra berdasarkan akumulasi selisih intensitas piksel yang berdekatan (komponen frekuensi tinggi) seperti dirumuskan pada @eq-smd, sedangkan _Entropy_ ($H$) mengukur kekayaan informasi distribusi probabilitas keabuan $p_i$ pada 256 tingkat intensitas sebagaimana dinyatakan pada @eq-entropy @cao2020coverless.
 
-==== _Edge Density_, _Median Absolute Deviation_, _Local Standard Deviation_, dan _Mean Structural Similarity Index_ (MSSIM)
+$ D_"SMD" = sum_x sum_y (|I(x, y) - I(x, y - 1)| + |I(x, y) - I(x + 1, y)|) $ <eq-smd>
 
-Kelima metrik ini digunakan pada #cite(<rehman2024coverless>, form: "prose") untuk mengevaluasi ketajaman tepi, variasi kontras lokal, serta koherensi struktural citra. _Structural Similarity Index_ (SSIM) antara dua jendela citra $x$ dan $y$ dihitung berdasarkan perbandingan luminansi, kontras, dan struktur, lalu dirata-ratakan pada seluruh $K$ jendela lokal untuk memperoleh nilai MSSIM.
+$ H = - sum_(i=0)^(255) p_i log_2 p_i $ <eq-entropy>
+
+==== _Edge Density_, _Median Absolute Deviation_, dan _Local Standard Deviation_
+
+Ketiga metrik tanpa referensi ini digunakan pada #cite(<rehman2024coverless>, form: "prose") untuk mengevaluasi ketajaman tepi serta variasi kontras lokal pada citra sintetis tanpa memerlukan citra referensi pembanding. _Edge Density_ mengukur kerapatan piksel tepi yang mencerminkan ketegasan garis ilustrasi, sedangkan _Median Absolute Deviation_ dan _Local Standard Deviation_ mengukur sebaran intensitas dan ketajaman kontras lokal citra.
 
 === Ketahanan (_Robustness_)
 
 Evaluasi ketahanan (_robustness_) mengukur akurasi pemulihan bit pesan rahasia oleh penerima setelah citra _stego_ mengalami berbagai gangguan pemrosesan sinyal selama transmisi. Pada studi acuan #cite(<cao2020coverless>, form: "prose"), pengujian ketahanan mencakup penapisan spasial (_Median_, _Mean_, dan _Gaussian filtering_), transformasi geometris (rotasi dan _scaling_), serta penambahan derau (_Gaussian_, _Salt & Pepper_, dan _Speckle noise_). Sementara itu, pada #cite(<rehman2024coverless>, form: "prose"), pengujian ketahanan berfokus pada serangan rotasi, _scaling_, serta penambahan derau (_Gaussian_, _Salt & Pepper_, dan _Speckle noise_).
 
-Tingkat kesalahan ekstraksi pesan diukur menggunakan metrik _Bit Error Rate_ (BER) yang didefinisikan sebagai rasio antara jumlah bit yang salah diekstraksi terhadap panjang total bit pesan rahasia asli. Nilai $"BER" = 0$ mengindikasikan bahwa seluruh pesan rahasia berhasil dipulihkan tanpa galat sedikit pun.
+Tingkat kesalahan ekstraksi pesan diukur menggunakan metrik _Bit Error Rate_ (BER) yang didefinisikan pada @eq-ber sebagai rasio antara jumlah bit yang salah diekstraksi ($E_b$) terhadap panjang total bit pesan rahasia asli ($N_b$).
+
+$ "BER" = E_b / N_b $ <eq-ber>
+
+Nilai $"BER" = 0$ mengindikasikan bahwa seluruh pesan rahasia berhasil dipulihkan tanpa galat sedikit pun.
 
 === Keamanan (_Anti-Steganalysis_)
 
@@ -199,7 +255,7 @@ Meskipun berhasil membuktikan bahwa citra hasil sintesis GAN dapat membawa pesan
   caption: [Representasi informasi rahasia pada citra wajah anime @cao2020coverless],
 ) <fig-cao-anime>
 
-Citra karakter tunggal yang telah dibangkitkan disusun ke dalam matriks _grid_ $8 times 8$ (64 karakter) dengan pengacakan _position indexing_ menggunakan PRNG kunci rahasia bersama serta pengisian sel pengecoh pada indeks `0`. Untuk memastikan atribut yang disintesis sesuai target, #cite(<cao2020coverless>, form: "prose") menerapkan modul _post-verification_ terpisah guna memeriksa ulang atau meregenerasi citra sebelum dikirimkan. Pada sisi penerima, atribut visual diekstraksi kembali dari setiap sub-citra karakter menggunakan model CNN _Illustration2Vec_ @saito2015i2v untuk diterjemahkan menjadi deretan biner oleh model LSTM yang sama.
+Citra karakter tunggal yang telah dibangkitkan disusun ke dalam matriks _grid_ $8 times 8$ (64 karakter) dengan pengacakan _position indexing_ menggunakan PRNG kunci rahasia bersama serta pengisian sel pengecoh pada indeks 0. Untuk memastikan atribut yang disintesis sesuai target, #cite(<cao2020coverless>, form: "prose") menerapkan modul _post-verification_ terpisah guna memeriksa ulang atau meregenerasi citra sebelum dikirimkan. Pada sisi penerima, atribut visual diekstraksi kembali dari setiap sub-citra karakter menggunakan model CNN _Illustration2Vec_ @saito2015i2v untuk diterjemahkan menjadi deretan biner oleh model LSTM yang sama.
 
 Pendekatan #cite(<cao2020coverless>, form: "prose") berhasil meningkatkan kapasitas penyembunyian hingga 14 bit per karakter anime (setara dengan 896 bit dalam satu citra _stego_ berformat matriks _grid_ $8 times 8$) serta terbukti tahan terhadap deteksi steganalisis Xu-Net. Namun, citra yang dihasilkan secara langsung oleh ACGAN beresolusi rendah dan sering kali tampak buram. Akibatnya, ketahanan sistem masih rentan terhadap serangan _scaling_ ekstrem (BER mencapai 0,8992 pada _scaling_ $0,3$) serta derau ekstrem ($sigma = 0,1$, dengan BER 0,9107 pada _Speckle noise_ dan 0,9638 pada _Gaussian noise_).
 
