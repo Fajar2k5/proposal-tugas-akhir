@@ -17,16 +17,16 @@ Untuk mengatasi keempat celah teknis tersebut, tugas akhir ini menggantikan _pip
 Rumusan masalah yang dimuat pada penelitian ini adalah sebagai berikut.
 
 + Bagaimana merancang dan mengimplementasikan modul pembangkitan citra _stego_ karakter anime beresolusi $512 times 512$ piksel secara satu tahap agar mampu memvisualisasikan himpunan atribut wajah secara utuh dan tajam tanpa jaringan _super-resolution_ tambahan?
-+ Bagaimana menyusun skema pemetaan sekuens biner menggunakan sebuah model LSTM sekuensial beserta pembangkit bilangan acak semu berbasis kunci rahasia bersama, serta mengintegrasikan _auto-tagger_ modern domain citra anime pada sisi penerima guna memperluas kapasitas penyembunyian hingga minimal 20 bit per karakter sekaligus meningkatkan akurasi ekstraksi label?
++ Bagaimana menyusun skema pemetaan sekuens biner menggunakan sebuah model LSTM beserta pembangkit bilangan acak semu berbasis kunci rahasia bersama, serta mengintegrasikan _auto-tagger_ modern domain citra anime pada sisi penerima guna memperluas kapasitas penyembunyian hingga minimal 20 bit per karakter sekaligus meningkatkan akurasi ekstraksi label?
 + Bagaimana ketahanan ekstraksi bit pesan rahasia, kualitas ketajaman visual tanpa referensi, serta keamanan citra _stego_ yang dihasilkan ketika diuji terhadap serangan pemrosesan citra dan deteksi steganalisis dibandingkan metode acuan?
 
 == Tujuan dan Ukuran Keberhasilan Pencapaian
 
 Penelitian ini dilakukan untuk mencapai tujuan sebagai berikut.
 
-+ Merancang dan mengimplementasikan modul pembangkitan citra _stego_ karakter anime beresolusi $512 times 512$ piksel secara satu tahap menggunakan _Latent Diffusion Models_ (LDM) domain citra anime dan pengendalian spasial ControlNet. Ukuran keberhasilan berupa peningkatan skor _F1-Score_ lima atribut lemah pasca-SRGAN metode acuan (_hair style_, _smile_, _hat_, _glasses_, dan _jewelry_) melampaui rentang 0,46 hingga 0,56 ($> 0,56$) serta nilai metrik ketajaman visual tanpa referensi yang melampaui metode acuan.
-+ Merancang skema pemetaan biner berbasis satu model LSTM sekuensial dengan kunci rahasia bersama serta mengintegrasikan _auto-tagger_ modern domain citra anime pada sisi penerima. Ukuran keberhasilan berupa kapasitas penyembunyian minimal 20 bit per karakter ($>= 1.280$ bit pada matriks _grid_ $8 times 8$) dan rata-rata skor _F1-Score_ ekstraksi atribut pada saluran ideal minimal 0,90.
-+ Memvalidasi ketahanan ekstraksi pesan rahasia dan keamanan citra _stego_ yang dihasilkan terhadap gangguan saluran transmisi serta deteksi steganalisis. Ukuran keberhasilan berupa nilai _Bit Error Rate_ (BER) yang lebih rendah dibandingkan metode acuan pada pengujian penapisan spasial, transformasi geometri, dan penambahan derau, serta tingkat deteksi steganalisis yang tetap rendah pada perangkat uji steganalisis acuan.
++ Merancang dan mengimplementasikan modul pembangkitan citra _stego_ karakter anime beresolusi $512 times 512$ piksel secara satu tahap menggunakan _Latent Diffusion Models_ (LDM) domain citra anime dan pengendalian spasial ControlNet. Ukuran keberhasilan berupa peningkatan skor _F1-Score_ dibandingkan skor pasca-SRGAN pada metode acuan serta nilai metrik ketajaman visual yang melampaui metode acuan.
++ Merancang skema pemetaan biner berbasis satu model LSTM dengan kunci rahasia bersama serta mengintegrasikan _auto-tagger_ modern domain citra anime pada sisi penerima. Ukuran keberhasilan berupa kapasitas penyembunyian minimal 20 bit per karakter ($>= 1.280$ bit pada matriks _grid_ $8 times 8$) dan rata-rata skor _F1-Score_ ekstraksi atribut pada saluran ideal minimal 0,90.
++ Memvalidasi ketahanan ekstraksi pesan rahasia dan keamanan citra _stego_ yang dihasilkan terhadap gangguan saluran transmisi serta deteksi steganalisis. Ukuran keberhasilan berupa nilai _Bit Error Rate_ (BER) yang lebih rendah dibandingkan acuan.
 
 == Batasan Masalah
 

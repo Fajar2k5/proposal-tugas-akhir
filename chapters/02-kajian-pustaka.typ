@@ -45,7 +45,7 @@ $ p(l_1, l_2, dots, l_N) = product_(n=1)^N p(l_n | l_1, l_2, dots, l_(n-1)) $ <e
 
 Keluaran pada langkah ke-$(n-1)$ menjadi masukan bagi langkah ke-$n$, sehingga korelasi ko-okurensi alami antarlabel pada _dataset_ pelatihan dapat dimodelkan secara runtut.
 
-Keunggulan utama satu model LSTM sekuensial pada sistem CIS adalah sifat pemetaannya yang sepenuhnya deterministik @cao2020coverless. Ketika atribut pertama $l_1$ telah ditetapkan, pada setiap slot atribut ke-$n$ yang membawa $m$ bit pesan rahasia, model mengurutkan kandidat atribut berdasarkan probabilitas bersyarat tertinggi, mengambil $2^m$ kandidat teratas, lalu memilih label sesuai indeks desimal segmen bit pesan. Pada sisi penerima, model LSTM yang sama persis menerima urutan label atribut hasil ekstraksi citra, membangkitkan kembali daftar $2^m$ kandidat teratas yang identik pada setiap langkah, dan memulihkan indeks biner aslinya tanpa memerlukan model terpisah antara sisi pengirim dan penerima.
+Keunggulan utama satu model LSTM pada sistem CIS adalah sifat pemetaannya yang sepenuhnya deterministik @cao2020coverless. Ketika atribut pertama $l_1$ telah ditetapkan, pada setiap slot atribut ke-$n$ yang membawa $m$ bit pesan rahasia, model mengurutkan kandidat atribut berdasarkan probabilitas bersyarat tertinggi, mengambil $2^m$ kandidat teratas, lalu memilih label sesuai indeks desimal segmen bit pesan. Pada sisi penerima, model LSTM yang sama persis menerima urutan label atribut hasil ekstraksi citra, membangkitkan kembali daftar $2^m$ kandidat teratas yang identik pada setiap langkah, dan memulihkan indeks biner aslinya tanpa memerlukan model terpisah antara sisi pengirim dan penerima.
 
 === _Autoencoder_ dan _Variational Autoencoder_ (VAE)
 
