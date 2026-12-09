@@ -26,7 +26,7 @@ Penelitian ini dilakukan untuk mencapai tujuan sebagai berikut.
 
 + Merancang dan mengimplementasikan modul pembangkitan citra _stego_ karakter anime beresolusi $512 times 512$ piksel secara satu tahap menggunakan _Latent Diffusion Models_ (LDM) domain citra anime dan pengendalian spasial ControlNet. Ukuran keberhasilan berupa peningkatan skor _F1-Score_ dibandingkan skor pasca-SRGAN pada metode acuan serta nilai metrik ketajaman visual yang melampaui metode acuan.
 + Merancang skema pemetaan biner berbasis satu model LSTM dengan kunci rahasia bersama serta mengintegrasikan _auto-tagger_ modern domain citra anime pada sisi penerima. Ukuran keberhasilan berupa kapasitas penyembunyian minimal 20 bit per karakter ($>= 1.280$ bit pada matriks _grid_ $8 times 8$) dan rata-rata skor _F1-Score_ ekstraksi atribut pada saluran ideal minimal 0,90.
-+ Memvalidasi ketahanan ekstraksi pesan rahasia dan keamanan citra _stego_ yang dihasilkan terhadap gangguan saluran transmisi serta deteksi steganalisis. Ukuran keberhasilan berupa nilai _Bit Error Rate_ (BER) yang lebih rendah dibandingkan acuan.
++ Memvalidasi ketahanan ekstraksi pesan rahasia dan keamanan citra _stego_ yang dihasilkan terhadap gangguan saluran transmisi serta deteksi steganalisis. Ukuran keberhasilan berupa nilai _Bit Error Rate_ (BER) yang lebih rendah dibandingkan metode acuan serta tingkat deteksi steganalisis yang rendah dan setara atau lebih aman dibandingkan metode acuan.
 
 == Batasan Masalah
 

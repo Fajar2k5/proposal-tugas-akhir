@@ -45,7 +45,38 @@
       [ViT], [_Vision Transformer_],
     )
   ],
-  terms: none,
+  terms: [
+    #set text(size: 11pt)
+    #set par(leading: 0.8em, justify: false)
+    #table(
+      columns: (4.4cm, 1fr),
+      align: (left, left),
+      stroke: 0.5pt + gray,
+      inset: 6pt,
+      table.header([*Istilah*], [*Keterangan*]),
+      [_Auto-Tagger_], [Model klasifikasi _multi-label_ yang secara otomatis memprediksi himpunan _tag_ atribut visual pada citra.],
+      [_Bit Error Rate_], [Rasio jumlah bit pesan yang salah diekstraksi di sisi penerima terhadap panjang total bit pesan asli.],
+      [_Carrier Image_], [Citra pembawa atau citra sampul yang dimodifikasi pada steganografi konvensional untuk menyisipkan pesan.],
+      [_Clean Channel_], [Kondisi saluran transmisi ideal tanpa gangguan pemrosesan citra, derau, maupun serangan geometri.],
+      [_Coverless Image Steganography_], [Teknik penyembunyian informasi rahasia dengan membangkitkan atau memilih citra _stego_ tanpa memodifikasi citra sampul.],
+      [_Cross-Attention_], [Mekanisme _attention_ yang menyelaraskan fitur spasial citra dengan representasi token teks atau _tag_ atribut.],
+      [_Denoising_], [Proses pembalikan derau secara bertahap pada model difusi untuk merekonstruksi citra bersih.],
+      [_Dummy Cell_], [Sel citra karakter acak pada posisi indeks 0 matriks _grid_ yang berfungsi sebagai pengecoh pola distribusi pesan.],
+      [_F1-Score_], [Rata-rata harmonis antara _Precision_ dan _Recall_ untuk mengukur akurasi deteksi atribut.],
+      [_Fine-Tuning_], [Pelatihan lanjutan bobot model _pretrained_ pada _dataset_ khusus domain tertentu, seperti ilustrasi anime Danbooru.],
+      [_Grid_], [Susunan matriks dua dimensi (misalnya $8 times 8$) yang menggabungkan sejumlah sub-citra karakter anime menjadi satu citra _stego_ utuh.],
+      [_Latent Space_], [Ruang representasi terkompresi berdimensi lebih rendah hasil pemetaan _encoder_ VAE pada model difusi laten.],
+      [_Mode Collapse_], [Kegagalan model generatif tipe GAN yang hanya menghasilkan variasi citra yang terbatas atau seragam.],
+      [_Pipeline_], [Rangkaian tahapan pemrosesan yang tersusun berurutan dari masukan hingga keluaran sistem.],
+      [_Pretrained_], [Model dengan bobot parameter yang telah dilatih sebelumnya pada _dataset_ berskala besar dan siap digunakan atau disesuaikan kembali.],
+      [_Prompt_], [Masukan teks atau kumpulan _tag_ atribut yang mengarahkan proses sintesis citra pada model _Text-to-Image_.],
+      [_Scaling_], [Serangan transformasi geometri berupa perubahan skala dimensi citra selama atau sebelum ekstraksi pesan.],
+      [_Shared Secret Key_], [Kunci rahasia bersama yang digunakan oleh pengirim dan penerima untuk membangkitkan urutan acak semu identik pada PRNG.],
+      [Steganalisis], [Teknik atau algoritma untuk mendeteksi keberadaan pesan rahasia tersembunyi di dalam suatu citra.],
+      [_Stego Image_], [Citra keluaran yang membawa informasi rahasia dan ditransmisikan melalui saluran komunikasi publik.],
+      [_Threshold_], [Nilai ambang batas probabilitas untuk menentukan apakah suatu _tag_ atribut dinyatakan terdeteksi oleh _auto-tagger_.],
+    )
+  ],
 )
 
 // ==========================================
