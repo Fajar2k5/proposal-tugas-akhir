@@ -33,19 +33,19 @@ Desain VGG-16 @simonyan2015vgg memperkenalkan pola arsitektur jaringan konvolusi
 
 Pada ranah pembangkitan citra, arsitektur U-Net @ronneberger2015unet menawarkan struktur CNN simetris berbentuk _encoder-decoder_ yang awalnya dikembangkan untuk segmentasi citra. _Encoder_ menurunkan resolusi spasial untuk menangkap konteks semantik, sedangkan _decoder_ memulihkan resolusi spasial secara bertahap. Pada U-Net, _skip-connection_ menghubungkan peta fitur dari _encoder_ langsung ke _decoder_ melewati berbagai level resolusi agar detail spasial beresolusi tinggi tetap terjaga. Kemampuan preservasi spasial tersebut menjadikan U-Net komponen inti dari model difusi modern.
 
-=== _Recurrent Neural Network_ (RNN), _Long Short-Term Memory_ (LSTM), dan LSTM Autoregresif
+=== _Recurrent Neural Network_ (RNN) dan _Long Short-Term Memory_ (LSTM)
 
 _Recurrent Neural Network_ (RNN) merupakan arsitektur _artificial neural network_ untuk pemrosesan data sekuensial yang mempertahankan informasi dari langkah waktu atau urutan sebelumnya. Walaupun efektif pada sekuens pendek, RNN mengalami kendala _vanishing gradient_ dan _exploding gradient_ pada data dengan ketergantungan jarak jauh.
 
 Untuk mengatasi kendala tersebut, #cite(<hochreiter1997lstm>, form: "prose") merancang _Long Short-Term Memory_ (LSTM) yang melengkapi arsitektur RNN dengan mekanisme _cell state_ serta tiga pengendali, yaitu _forget gate_, _input gate_, dan _output gate_. Struktur ini memungkinkan jaringan mengatur informasi yang perlu dipertahankan, diperbarui, atau dibuang sepanjang pemrosesan sekuensial.
 
-Pada pemodelan sekuens generatif dan steganografi berbasis urutan label @yang2019rnnstega @cao2020coverless, LSTM dioperasikan secara autoregresif. Dalam skema LSTM autoregresif, distribusi probabilitas gabungan dari suatu urutan atribut $l_1, l_2, dots, l_N$ difaktorisasi menjadi hasil kali probabilitas bersyarat tiap atribut terhadap seluruh atribut sebelumnya, sebagaimana dirumuskan pada @eq-lstm-ar.
+Pada pemodelan sekuens generatif dan steganografi berbasis urutan label @yang2019rnnstega @cao2020coverless, LSTM dioperasikan secara sekuensial untuk memprediksi probabilitas keluaran berikutnya berdasarkan masukan parsial sebelumnya. Dalam skema tersebut, distribusi probabilitas gabungan dari suatu urutan atribut $l_1, l_2, dots, l_N$ difaktorisasi menjadi hasil kali probabilitas bersyarat tiap atribut terhadap seluruh atribut sebelumnya, sebagaimana dirumuskan pada @eq-lstm-ar.
 
 $ p(l_1, l_2, dots, l_N) = product_(n=1)^N p(l_n | l_1, l_2, dots, l_(n-1)) $ <eq-lstm-ar>
 
 Keluaran pada langkah ke-$(n-1)$ menjadi masukan bagi langkah ke-$n$, sehingga korelasi ko-okurensi alami antarlabel pada _dataset_ pelatihan dapat dimodelkan secara runtut.
 
-Keunggulan utama satu model LSTM autoregresif pada sistem CIS adalah sifat pemetaannya yang sepenuhnya deterministik @cao2020coverless. Ketika atribut pertama $l_1$ telah ditetapkan, pada setiap slot atribut ke-$n$ yang membawa $m$ bit pesan rahasia, model mengurutkan kandidat atribut berdasarkan probabilitas bersyarat tertinggi, mengambil $2^m$ kandidat teratas, lalu memilih label sesuai indeks desimal segmen bit pesan. Pada sisi penerima, model LSTM autoregresif yang sama persis menerima urutan label atribut hasil ekstraksi citra, membangkitkan kembali daftar $2^m$ kandidat teratas yang identik pada setiap langkah, dan memulihkan indeks biner aslinya tanpa memerlukan model terpisah antara sisi pengirim dan penerima.
+Keunggulan utama satu model LSTM sekuensial pada sistem CIS adalah sifat pemetaannya yang sepenuhnya deterministik @cao2020coverless. Ketika atribut pertama $l_1$ telah ditetapkan, pada setiap slot atribut ke-$n$ yang membawa $m$ bit pesan rahasia, model mengurutkan kandidat atribut berdasarkan probabilitas bersyarat tertinggi, mengambil $2^m$ kandidat teratas, lalu memilih label sesuai indeks desimal segmen bit pesan. Pada sisi penerima, model LSTM yang sama persis menerima urutan label atribut hasil ekstraksi citra, membangkitkan kembali daftar $2^m$ kandidat teratas yang identik pada setiap langkah, dan memulihkan indeks biner aslinya tanpa memerlukan model terpisah antara sisi pengirim dan penerima.
 
 === _Autoencoder_ dan _Variational Autoencoder_ (VAE)
 
@@ -248,7 +248,7 @@ Meskipun berhasil membuktikan bahwa citra hasil sintesis GAN dapat membawa pesan
 
 === CIS Berbasis Pembangkitan Karakter Anime Menggunakan ACGAN
 
-#cite(<cao2020coverless>, form: "prose") mengatasi keterbatasan semantik dan kapasitas pada penelitian sebelumnya dengan membangkitkan citra wajah karakter anime berwarna menggunakan arsitektur CIH-GAN (berbasis ACGAN) yang dilatih pada 27.000 citra dari situs Getchu. Dalam skema ini, pesan rahasia dibagi menjadi segmen-segmen biner dan dipetakan ke himpunan label atribut wajah karakter anime (meliputi 5 gaya rambut, 13 warna rambut, 10 warna mata, serta atribut biner seperti _blush_, _smile_, _open mouth_, dan _ribbon_) menggunakan satu jaringan LSTM autoregresif. Representasi pemetaan informasi rahasia ke atribut visual karakter pada metode #cite(<cao2020coverless>, form: "prose") diperlihatkan pada @fig-cao-anime.
+#cite(<cao2020coverless>, form: "prose") mengatasi keterbatasan semantik dan kapasitas pada penelitian sebelumnya dengan membangkitkan citra wajah karakter anime berwarna menggunakan arsitektur CIH-GAN (berbasis ACGAN) yang dilatih pada 27.000 citra dari situs Getchu. Dalam skema ini, pesan rahasia dibagi menjadi segmen-segmen biner dan dipetakan ke himpunan label atribut wajah karakter anime (meliputi 5 gaya rambut, 13 warna rambut, 10 warna mata, serta atribut biner seperti _blush_, _smile_, _open mouth_, dan _ribbon_) mengmenggunakan satu jaringan LSTM. Representasi pemetaan informasi rahasia ke atribut visual karakter pada metode #cite(<cao2020coverless>, form: "prose") diperlihatkan pada @fig-cao-anime.
 
 #figure(
   image("../assets/gambar-2-3-cao-anime.png", width: 85%),

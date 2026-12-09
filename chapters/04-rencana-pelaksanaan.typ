@@ -31,7 +31,7 @@ Pelaksanaan tugas akhir direncanakan berlangsung selama 16 minggu (empat bulan) 
         [], mark, mark, mark, [], [], [], [], [], [], [], [], [], [], [], [],
       [3], [Perancangan _pipeline_ pembangkitan dan ekstraksi],
         [], [], [], mark, mark, [], [], [], [], [], [], [], [], [], [], [],
-      [4], [Pelatihan model LSTM autoregresif dan kalibrasi _auto-tagger_],
+      [4], [Pelatihan model LSTM dan kalibrasi _auto-tagger_],
         [], [], [], [], mark, mark, mark, mark, [], [], [], [], [], [], [], [],
       [5], [Integrasi modul LDM, ControlNet, dan _grid_ $8 times 8$],
         [], [], [], [], [], [], mark, mark, mark, mark, [], [], [], [], [], [],
@@ -46,9 +46,9 @@ Pelaksanaan tugas akhir direncanakan berlangsung selama 16 minggu (empat bulan) 
   caption: [Jadwal pelaksanaan tugas akhir],
 ) <tab-jadwal>
 
-Berdasarkan @tab-jadwal, pelaksanaan tugas akhir dibagi ke dalam empat fase bulanan yang berkesinambungan. Pada bulan pertama (minggu ke-1 hingga ke-4), pekerjaan difokuskan pada kurasi _dataset_ potret wajah karakter anime dari basis data Danbooru, analisis keterbacaan atribut untuk mencapai kapasitas minimal 20 bit per karakter, perancangan skema pemetaan satu model LSTM autoregresif beserta dua titik PRNG kunci rahasia bersama, serta awal perancangan _pipeline_ pembangkitan dan ekstraksi citra _stego_.
+Berdasarkan @tab-jadwal, pelaksanaan tugas akhir dibagi ke dalam empat fase bulanan yang berkesinambungan. Pada bulan pertama (minggu ke-1 hingga ke-4), pekerjaan difokuskan pada kurasi _dataset_ potret wajah karakter anime dari basis data Danbooru, analisis keterbacaan atribut untuk mencapai kapasitas minimal 20 bit per karakter, perancangan skema pemetaan satu model LSTM beserta dua titik PRNG kunci rahasia bersama, serta awal perancangan _pipeline_ pembangkitan dan ekstraksi citra _stego_.
 
-Pada bulan kedua (minggu ke-5 hingga ke-8), perancangan _pipeline_ diselesaikan dan dilanjutkan dengan pelatihan model LSTM autoregresif pada urutan _tag_ atribut wajah terkurasi serta kalibrasi ambang batas (_threshold_) kandidat _auto-tagger_ modern pada sampel _dataset_ asli. Memasuki minggu ke-7, integrasi modul inferensi LDM domain citra anime, pengendalian spasial ControlNet, dan penyusunan matriks _grid_ $8 times 8$ mulai dikerjakan secara paralel hingga minggu ke-10 pada bulan ketiga.
+Pada bulan kedua (minggu ke-5 hingga ke-8), perancangan _pipeline_ diselesaikan dan dilanjutkan dengan pelatihan model LSTM pada urutan _tag_ atribut wajah terkurasi serta kalibrasi ambang batas (_threshold_) kandidat _auto-tagger_ modern pada sampel _dataset_ asli. Memasuki minggu ke-7, integrasi modul inferensi LDM domain citra anime, pengendalian spasial ControlNet, dan penyusunan matriks _grid_ $8 times 8$ mulai dikerjakan secara paralel hingga minggu ke-10 pada bulan ketiga.
 
 Pada bulan ketiga (minggu ke-9 hingga ke-12), setelah integrasi sistem pengirim dan penerima selesai, dilakukan evaluasi komparatif bertahap antara kandidat LDM dan kandidat _auto-tagger_ pada kondisi saluran bersih (_clean channel_) di minggu ke-10 hingga ke-11 guna memilih satu pasangan kombinasi terbaik. Pasangan terbaik tersebut kemudian menjalani pengujian ketahanan (penapisan spasial, transformasi geometri, dan derau), pengukuran ketajaman tanpa referensi, serta uji deteksi steganalisis mulai minggu ke-11 hingga minggu ke-13.
 
@@ -83,7 +83,7 @@ Pelaksanaan tugas akhir berbasis model generatif difusi dan ekstraksi atribut vi
         [Rata-rata _F1-Score_ ekstraksi atribut pada saluran ideal gagal mencapai target $>= 0,90$.],
         [Melakukan kalibrasi _threshold_ per kategori atribut menggunakan sampel citra asli dan citra sintetis validasi, serta memilih pasangan kombinasi kandidat LDM dan _auto-tagger_ terbaik melalui evaluasi silang pada _clean channel_.],
         [3],
-        [Propagasi galat (_error propagation_) pada proses dekode sekuensial satu model LSTM autoregresif.],
+        [Propagasi galat (_error propagation_) pada proses dekode sekuensial satu model LSTM.],
         [Kesalahan prediksi satu label atribut pada posisi awal menggeser probabilitas bersyarat langkah berikutnya sehingga menaikkan nilai BER secara drastis.],
         [Mengurutkan slot atribut berdasarkan keandalan deteksi tertinggi pada posisi awal (atribut makro seperti warna rambut dan mata di awal, aksesori kecil di posisi akhir) serta mengurasi urutan _tag_ pelatihan LSTM secara ketat.],
         [4],

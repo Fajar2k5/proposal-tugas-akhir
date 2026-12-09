@@ -35,11 +35,11 @@
   <text x="168" y="165" class="lbl">Konversi Pesan ke Deretan Biner</text>
   <text x="168" y="187" class="lbl">&amp; Segmentasi (&#8805; 20 bit/sub-citra)</text>
 
-  <!-- S3: Titik 1 + 1 LSTM Autoregresif -->
+  <!-- S3: Titik 1 + 1 LSTM -->
   <rect x="30" y="228" width="276" height="92" rx="5" class="box-accent"/>
   <text x="168" y="252" class="lbl-bold">Pemetaan Atribut</text>
   <text x="168" y="274" class="lbl">Titik 1 PRNG (Key): Tabel l<tspan class="sub">1</tspan></text>
-  <text x="168" y="295" class="lbl">1 LSTM Autoregresif: p(l<tspan class="sub">n</tspan> | l<tspan class="sub">1</tspan>..l<tspan class="sub">n-1</tspan>)</text>
+  <text x="168" y="295" class="lbl">Model LSTM: p(l<tspan class="sub">n</tspan> | l<tspan class="sub">1</tspan>..l<tspan class="sub">n-1</tspan>)</text>
   <text x="168" y="313" class="lbl">Pilih kandidat dari 2<tspan class="sup">m</tspan> teratas</text>
 
   <!-- S4: LDM + ControlNet + Titik 2 -->
@@ -81,7 +81,7 @@
   <rect x="374" y="138" width="276" height="80" rx="5" class="box-accent"/>
   <text x="512" y="162" class="lbl-bold">Dekode Atribut</text>
   <text x="512" y="184" class="lbl">Titik 1 PRNG (Key): l<tspan class="sub">1</tspan> &#8594; bit awal</text>
-  <text x="512" y="204" class="lbl">1 LSTM Autoregresif: l<tspan class="sub">2</tspan>..l<tspan class="sub">n</tspan> &#8594; bit</text>
+  <text x="512" y="204" class="lbl">Model LSTM: l<tspan class="sub">2</tspan>..l<tspan class="sub">n</tspan> &#8594; bit</text>
 
   <!-- R5: Output Penerima -->
   <polygon points="388,48 652,48 636,114 372,114" class="box"/>
