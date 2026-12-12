@@ -28,7 +28,7 @@ Penelitian ini dilakukan untuk mencapai tujuan sebagai berikut.
 
 + Merancang dan mengimplementasikan modul pembangkitan citra _stego_ karakter anime beresolusi $512 times 512$ piksel secara satu tahap menggunakan _Latent Diffusion Models_ (LDM) domain citra anime dan pengendalian spasial ControlNet. Ukuran keberhasilan berupa peningkatan skor _F1-Score_ dibandingkan skor pasca-SRGAN pada metode acuan serta nilai metrik ketajaman visual yang melampaui metode acuan.
 + Merancang skema pemetaan biner berbasis satu model LSTM dengan kunci rahasia bersama serta mengintegrasikan _auto-tagger_ modern domain citra anime pada sisi penerima. Ukuran keberhasilan berupa kapasitas penyembunyian minimal 20 bit per karakter ($>= 1.280$ bit pada matriks _grid_ $8 times 8$) dan rata-rata skor _F1-Score_ ekstraksi atribut pada saluran ideal minimal 0,90.
-+ Memvalidasi ketahanan ekstraksi pesan rahasia dan keamanan citra _stego_ yang dihasilkan terhadap gangguan saluran transmisi serta deteksi steganalisis. Ukuran keberhasilan berupa nilai _Bit Error Rate_ (BER) yang lebih rendah dibandingkan metode acuan serta tingkat deteksi steganalisis yang rendah dan setara atau lebih aman dibandingkan metode acuan.
++ Mengevaluasi ketahanan ekstraksi pesan rahasia dan keamanan citra _stego_ yang dihasilkan terhadap gangguan saluran transmisi serta deteksi steganalisis dibandingkan metode acuan. Ukuran keberhasilan berupa diperolehnya pemetaan nilai _Bit Error Rate_ (BER) yang kompetitif atau lebih rendah pada skenario gangguan ringan hingga sedang, batas ketahanan pada gangguan berat, serta tingkat deteksi steganalisis yang rendah dan setara atau lebih aman dibandingkan metode acuan.
 
 == Batasan Masalah
 
@@ -37,7 +37,7 @@ Ruang lingkup kajian pada penelitian ini meliputi hal-hal berikut:
 + Informasi rahasia yang dikaji berupa data teks berformat karakter ASCII yang direpresentasikan ke dalam deretan biner.
 + Media citra _stego_ berupa citra ilustrasi potret wajah karakter anime tunggal berwarna dengan resolusi $512 times 512$ piksel yang disusun ke dalam matriks _grid_ berukuran $8 times 8$ (64 sub-citra karakter) dengan pengacakan indeks posisi dan penentuan sel pengecoh (_dummy_) berbasis kunci rahasia bersama.
 + Kajian model pembangkitan citra berfokus pada pemanfaatan bobot _pretrained_ LDM domain citra anime beserta pengendalian spasial ControlNet melalui mekanisme pengondisian _tag_ atribut (_Text-to-Image_) dan struktur spasial wajah.
-+ Kajian ekstraksi atribut visual pada sisi penerima mencakup perbandingan kandidat _auto-tagger_ modern domain citra anime berbasis arsitektur ResNet, ConvNeXt, dan _Swin Transformer_ pada _dataset_ potret wajah anime Danbooru.
++ Kajian ekstraksi atribut visual pada sisi penerima mencakup perbandingan kandidat _auto-tagger_ modern domain citra anime yang dilatih pada _dataset_ Danbooru.
 + Evaluasi ketahanan (_robustness_) mencakup skenario gangguan saluran transmisi citra yang terdiri atas serangan geometri (rotasi dan _scaling_), serangan derau (_Gaussian noise_, _Salt & Pepper noise_, dan _Speckle noise_), serta penapisan spasial (_Median_, _Mean_, dan _Gaussian filtering_).
 
 == Metodologi

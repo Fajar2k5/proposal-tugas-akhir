@@ -37,11 +37,7 @@ Untuk mengatasi kendala tersebut, #cite(<hochreiter1997lstm>, form: "prose") mer
   caption: [Arsitektur sel _Long Short-Term Memory_ (LSTM) @mohsen2021har],
 ) <fig-lstm-arch>
 
-Pada pemodelan sekuens generatif dan steganografi berbasis urutan label @yang2019rnnstega @cao2020coverless, LSTM dioperasikan secara sekuensial untuk memprediksi probabilitas keluaran berikutnya berdasarkan masukan parsial sebelumnya. Dalam skema tersebut, distribusi probabilitas gabungan dari suatu urutan atribut $l_1, l_2, dots, l_N$ difaktorisasi menjadi hasil kali probabilitas bersyarat tiap atribut terhadap seluruh atribut sebelumnya, sebagaimana dirumuskan pada @eq-lstm-ar.
-
-$ p(l_1, l_2, dots, l_N) = product_(n=1)^N p(l_n | l_1, l_2, dots, l_(n-1)) $ <eq-lstm-ar>
-
-Keluaran pada langkah ke-$(n-1)$ menjadi masukan bagi langkah ke-$n$, sehingga korelasi ko-okurensi alami antarlabel pada _dataset_ pelatihan dapat dimodelkan secara runtut serta memungkinkan pemilihan kandidat label secara deterministik berdasarkan urutan probabilitasnya.
+Kemampuan sel LSTM dalam menjaga informasi ketergantungan jangka panjang menjadikannya arsitektur yang umum digunakan dalam pemodelan data berurutan, termasuk untuk memprediksi distribusi probabilitas elemen berikutnya berdasarkan konteks masukan sebelumnya.
 
 === _Autoencoder_ dan _Variational Autoencoder_ (VAE)
 
@@ -129,7 +125,7 @@ Model dasar _Stable Diffusion_ (seperti SD v1.4 dan v1.5) dilatih pada _dataset_
 
 ==== _MeinaMix_
 
-_MeinaMix_ @meina2023meinamix merupakan model LDM domain ilustrasi anime berbasis _Stable Diffusion_ 1.5 yang dirancang untuk menghasilkan garis ilustrasi (_lineart_) yang bersih, kontras warna yang tegas, serta responsivitas tinggi terhadap kombinasi _tag_ Danbooru pada resolusi _native_ $512 times 512$ piksel. Karakteristik garis yang bersih dan pemisahan atribut wajah yang jelas pada _MeinaMix_ berpotensi mendukung ketajaman visual sekaligus kemudahan pembacaan atribut oleh model _auto-tagger_ pada sistem CIS.
+_MeinaMix_ @meina2023meinamix merupakan model LDM domain ilustrasi anime berbasis _Stable Diffusion_ 1.5 yang dirancang untuk menghasilkan garis ilustrasi (_lineart_) yang bersih, kontras warna yang tegas, serta responsivitas tinggi terhadap kombinasi _tag_ Danbooru pada resolusi _native_ $512 times 512$ piksel. Karakteristik garis yang bersih dan pemisahan atribut wajah yang jelas berpotensi mendukung ketajaman visual serta keterbacaan atribut pada citra yang dibangkitkan.
 
 ==== _Anything V5_
 
@@ -137,11 +133,11 @@ _Anything V5_ @windfromtheeast2023anythingv5 merupakan penerus generasi sebelumn
 
 ==== _Counterfeit-V3.0_
 
-_Counterfeit-V3.0_ @gsdf2023counterfeit merupakan pengembangan lanjutan dari seri _Counterfeit_ berbasis _Stable Diffusion_ 1.5 yang menekankan ketajaman detail mata, pencahayaan bersih, serta reproduksi aksesori wajah berukuran kecil (seperti kacamata, topi, dan perhiasan) pada resolusi _native_ $512 times 512$ piksel. Kepatuhannya terhadap _tag_ atribut Danbooru menjadikannya kandidat potensial untuk menjaga keterbacaan atribut kecil oleh ekstraktor pada sisi penerima.
+_Counterfeit-V3.0_ @gsdf2023counterfeit merupakan pengembangan lanjutan dari seri _Counterfeit_ berbasis _Stable Diffusion_ 1.5 yang menekankan ketajaman detail mata, pencahayaan bersih, serta reproduksi aksesori wajah berukuran kecil (seperti kacamata, topi, dan perhiasan) pada resolusi _native_ $512 times 512$ piksel. Kepatuhannya terhadap _tag_ atribut Danbooru menjadikannya salah satu kandidat potensial untuk menjaga keterbacaan atribut berukuran kecil.
 
 === Pengendalian Spasial dengan ControlNet
 
-ControlNet @zhang2023controlnet adalah arsitektur _artificial neural network_ yang menambahkan kendali kondisi spasial eksternal (seperti peta tepi _Canny_ atau _Lineart_, estimasi pose kerangka _OpenPose_, peta kedalaman, atau sketsa struktur wajah) ke dalam model difusi _pretrained text-to-image_ berukuran besar. Dalam skenario pembangkitan karakter anime untuk CIS, ControlNet dapat dimanfaatkan untuk menjaga konsistensi proporsi dan orientasi wajah karakter agar lebih mudah dikenali oleh model ekstraktor atribut di sisi penerima.
+ControlNet @zhang2023controlnet adalah arsitektur _artificial neural network_ yang menambahkan kendali kondisi spasial eksternal (seperti peta tepi _Canny_ atau _Lineart_, estimasi pose kerangka _OpenPose_, peta kedalaman, atau sketsa struktur wajah) ke dalam model difusi _pretrained text-to-image_ berukuran besar. Dalam pembangkitan karakter anime, ControlNet dapat dimanfaatkan untuk menjaga konsistensi proporsi serta orientasi wajah karakter.
 
 Secara arsitektur, ControlNet membekukan bobot parameter blok asal pada model U-Net _Stable Diffusion_ agar kemampuan generatif aslinya tidak rusak, lalu membuat _trainable copy_ dari lapisan-lapisan _encoding_ tersebut. Salinan _trainable_ ini dihubungkan ke blok model asli menggunakan lapisan konvolusi berukuran $1 times 1$ yang bobot dan biasnya diinisialisasi dengan nilai nol, yang disebut sebagai _zero convolution_ @zhang2023controlnet, sebagaimana diilustrasikan pada @fig-controlnet. Strategi ini mencegah derau gradien acak merusak fitur ruang laten _Stable Diffusion_ pada awal _fine-tuning_, sekaligus memastikan struktur spasial karakter anime yang dihasilkan patuh terhadap kondisi geometri yang diberikan.
 
@@ -160,7 +156,9 @@ Berbagai model _multi-label image classification_ telah dikembangkan secara khus
 
 === _Dataset_ Danbooru dan _Tag_ Anime Danbooru
 
-Danbooru @branwen2015danbooru adalah basis data komunitas berskala besar yang menghimpun jutaan citra ilustrasi anime lengkap dengan anotasi metadata dan _tag_ terstruktur hasil kurasi manusia (_crowdsourced_). Dalam ekosistem Danbooru, setiap citra dikelompokkan berdasarkan taksonomi _tag_ yang meliputi _rating_ konten, nama karakter, serta _tag_ umum yang mendeskripsikan atribut visual spesifik seperti warna mata, gaya dan warna rambut, ekspresi wajah, hingga aksesori kecil (kacamata, pita, topi, dan perhiasan). Konsistensi kosakata _tag_ Danbooru menjadikannya standar rujukan baik untuk pelatihan model generatif anime maupun pelatihan model klasifikasi atribut _multi-label_ (_auto-tagger_).
+Danbooru @branwen2015danbooru adalah basis data komunitas berskala besar yang menghimpun jutaan citra ilustrasi anime lengkap dengan anotasi metadata dan _tag_ terstruktur hasil kurasi manusia (_crowdsourced_). Dalam ekosistem Danbooru, setiap citra dikelompokkan berdasarkan taksonomi _tag_ yang meliputi _rating_ konten, nama karakter, serta _tag_ umum yang mendeskripsikan atribut visual spesifik seperti warna mata, gaya dan warna rambut, ekspresi wajah, hingga aksesori kecil (kacamata, pita, topi, dan perhiasan).
+
+Dalam penelitian ekstraksi atribut maupun pembangkitan ilustrasi anime, _dataset_ Danbooru secara luas dijadikan rujukan utama karena tiga faktor. Pertama, skalanya mencakup jutaan citra beranotasi terstruktur sehingga jauh lebih representatif dibandingkan korpus ilustrasi anime berukuran kecil seperti Getchu @rehman2024coverless. Kedua, taksonomi _tag_ Danbooru yang konsisten digunakan bersama sebagai kosakata baku oleh berbagai model pembangkit ilustrasi anime maupun beragam model _auto-tagger_ modern, sehingga menyelaraskan ruang label antara tahap pembangkitan dan tahap pengenalan atribut. Ketiga, _dataset_ ini telah menjadi acuan standar pada berbagai studi klasifikasi dan pengenalan atribut ilustrasi anime @saito2015i2v @kim2019deepdanbooru @lan2023coverless.
 
 === _Illustration2Vec_
 
@@ -182,7 +180,7 @@ Model wd-convnext-tagger-v3 @smilingwolf2024convnext merupakan generasi ketiga s
 
 ==== WD SwinV2 v3
 
-Model wd-swinv2-tagger-v3 @smilingwolf2024swinv2 merupakan varian generasi ketiga berbasis arsitektur _Swin Transformer_ @liu2021swin yang turut dilatih pada _dataset_ Danbooru v3 dengan strategi penskalaan kerugian berbasis frekuensi _tag_. Model ini membangun peta fitur hierarkis dan menghitung _self-attention_ di dalam jendela lokal yang bergeser (_shifted windows_). Mekanisme _shifted window self-attention_ memungkinkan model menangkap hubungan konteks global sekaligus detail lokal beresolusi tinggi, seperti aksesori wajah berukuran kecil, dengan kompleksitas komputasi linier terhadap ukuran citra. Kemampuan deteksi atribut yang lebih presisi pada kandidat _auto-tagger_ modern ini diharapkan dapat membantu menekan nilai _Bit Error Rate_ (BER) pada sisi penerima.
+Model wd-swinv2-tagger-v3 @smilingwolf2024swinv2 merupakan varian generasi ketiga berbasis arsitektur _Swin Transformer_ @liu2021swin yang turut dilatih pada _dataset_ Danbooru v3 dengan strategi penskalaan kerugian berbasis frekuensi _tag_. Model ini membangun peta fitur hierarkis dan menghitung _self-attention_ di dalam jendela lokal yang bergeser (_shifted windows_). Mekanisme _shifted window self-attention_ memungkinkan model menangkap hubungan konteks global sekaligus detail lokal beresolusi tinggi, seperti aksesori wajah berukuran kecil, dengan kompleksitas komputasi linier terhadap ukuran citra. Kemampuan tersebut menjadikan model ini salah satu kandidat _auto-tagger_ yang potensial untuk mendeteksi atribut visual secara lebih presisi.
 
 == Metrik Evaluasi Sistem _Coverless Image Steganography_
 
@@ -200,7 +198,7 @@ $ N >= ceil(sqrt(C / B_"char")) $ <eq-grid-size>
 
 === Kejelasan Citra (_Image Clarity_)
 
-Metrik kejelasan citra (_image clarity_) tanpa referensi digunakan untuk memastikan ketajaman dan struktur visual citra _stego_ yang dibangkitkan konsisten dengan citra asli pada _dataset_ pelatihan, sehingga model ekstraktor atribut dapat mendeteksi label wajah secara akurat @cao2020coverless @rehman2024coverless. Indikator yang digunakan pada studi acuan meliputi:
+Metrik kejelasan citra (_image clarity_) tanpa referensi digunakan untuk mengukur ketajaman tepi, kontras, serta kemurnian struktur visual citra tanpa memerlukan citra referensi pembanding. Beberapa metrik kejelasan citra tanpa referensi yang umum digunakan meliputi:
 
 ==== _Tenengrad Gradient Function_
 
@@ -230,7 +228,7 @@ $ H = - sum_(i=0)^(255) p_i log_2 p_i $ <eq-entropy>
 
 ==== _Edge Density_, _Median Absolute Deviation_, dan _Local Standard Deviation_
 
-Ketiga metrik tanpa referensi ini digunakan pada #cite(<rehman2024coverless>, form: "prose") untuk mengevaluasi ketajaman tepi serta variasi kontras lokal pada citra sintetis tanpa memerlukan citra referensi pembanding. _Edge Density_ mengukur kerapatan piksel tepi yang mencerminkan ketegasan garis ilustrasi, sedangkan _Median Absolute Deviation_ dan _Local Standard Deviation_ mengukur sebaran intensitas dan ketajaman kontras lokal citra.
+Ketiga metrik tanpa referensi ini mengevaluasi ketajaman tepi serta variasi kontras lokal pada citra tanpa memerlukan citra pembanding @rehman2024coverless. _Edge Density_ mengukur kerapatan piksel tepi yang mencerminkan ketegasan garis ilustrasi, sedangkan _Median Absolute Deviation_ dan _Local Standard Deviation_ mengukur sebaran intensitas dan ketajaman kontras lokal citra.
 
 === Ketahanan (_Robustness_)
 
@@ -274,7 +272,11 @@ Meskipun berhasil membuktikan bahwa citra hasil sintesis GAN dapat membawa pesan
 
 === CIS Berbasis Pembangkitan Karakter Anime Menggunakan ACGAN
 
-#cite(<cao2020coverless>, form: "prose") mengatasi keterbatasan semantik dan kapasitas pada penelitian sebelumnya dengan membangkitkan citra wajah karakter anime berwarna menggunakan arsitektur CIH-GAN (berbasis ACGAN) yang dilatih pada 27.000 citra dari situs Getchu. Dalam skema ini, pesan rahasia dibagi menjadi segmen-segmen biner dan dipetakan ke himpunan label atribut wajah karakter anime (meliputi 5 gaya rambut, 13 warna rambut, 10 warna mata, serta atribut biner seperti _blush_, _smile_, _open mouth_, dan _ribbon_) menggunakan satu jaringan LSTM yang memprediksi kandidat atribut berikutnya secara deterministik berdasarkan urutan probabilitasnya, sebagaimana dicontohkan pada @fig-cao-lstm.
+#cite(<cao2020coverless>, form: "prose") mengatasi keterbatasan semantik dan kapasitas pada penelitian sebelumnya dengan membangkitkan citra wajah karakter anime berwarna menggunakan arsitektur CIH-GAN (berbasis ACGAN) yang dilatih pada 27.000 citra dari situs Getchu. Dalam skema ini, pesan rahasia dibagi menjadi segmen-segmen biner dan dipetakan ke himpunan label atribut wajah karakter anime (meliputi 5 gaya rambut, 13 warna rambut, 10 warna mata, serta atribut biner seperti _blush_, _smile_, _open mouth_, dan _ribbon_) menggunakan satu jaringan LSTM @yang2019rnnstega @cao2020coverless.
+
+Pada skema pemetaan tersebut, LSTM dioperasikan secara berurutan untuk memprediksi probabilitas kandidat atribut berikutnya berdasarkan atribut yang telah terpilih sebelumnya, sehingga distribusi probabilitas gabungan urutan atribut $l_1, l_2, dots, l_N$ difaktorisasi sebagaimana dirumuskan pada @eq-lstm-ar. Keluaran langkah ke-$(n-1)$ menjadi masukan bagi langkah ke-$n$ untuk menjaga korelasi ko-okurensi alami antarlabel dan memilih kandidat atribut secara deterministik, sebagaimana dicontohkan pada @fig-cao-lstm.
+
+$ p(l_1, l_2, dots, l_N) = product_(n=1)^N p(l_n | l_1, l_2, dots, l_(n-1)) $ <eq-lstm-ar>
 
 #figure(
   image("../assets/cao-figure4-lstm-conversion.png", width: 88%),
