@@ -30,7 +30,7 @@ Pada ranah pembangkitan citra, arsitektur U-Net @ronneberger2015unet menawarkan 
 
 _Recurrent Neural Network_ (RNN) merupakan arsitektur _artificial neural network_ untuk pemrosesan data sekuensial yang mempertahankan informasi dari langkah waktu atau urutan sebelumnya. Walaupun efektif pada sekuens pendek, RNN mengalami kendala _vanishing gradient_ dan _exploding gradient_ pada data dengan ketergantungan jarak jauh.
 
-Untuk mengatasi kendala tersebut, #cite(<hochreiter1997lstm>, form: "prose") merancang _Long Short-Term Memory_ (LSTM) yang melengkapi arsitektur RNN dengan mekanisme _cell state_ serta tiga pengendali, yaitu _forget gate_, _input gate_, dan _output gate_. Struktur internal sel LSTM yang ditunjukkan pada @fig-lstm-arch memungkinkan jaringan mengatur informasi yang perlu dipertahankan, diperbarui, atau dibuang sepanjang pemrosesan sekuensial.
+Untuk mengatasi kendala tersebut, #cite(<hochreiter1997lstm>, form: "prose") merancang _Long Short-Term Memory_ (LSTM) yang melengkapi arsitektur RNN dengan mekanisme sel memori dan pengendali gerbang guna mengatasi masalah _vanishing gradient_. Dalam struktur sel LSTM modern sebagaimana ditunjukkan pada @fig-lstm-arch @mohsen2021har, aliran informasi sepanjang pemrosesan sekuensial diatur oleh _cell state_ bersama tiga pengendali, yaitu _forget gate_, _input gate_, dan _output gate_.
 
 #figure(
   image("../assets/lstm-architecture.png", width: 80%),
@@ -121,19 +121,19 @@ Arsitektur lengkap LDM yang memperlihatkan hubungan antara ruang piksel, ruang l
 
 === Model LDM _Pretrained_ untuk Domain Citra Anime
 
-Model dasar _Stable Diffusion_ (seperti SD v1.4 dan v1.5) dilatih pada _dataset_ foto dan ilustrasi umum sehingga kurang presisi dalam memahami kosakata _tag_ anime ala Danbooru maupun gaya visual ilustrasi dua dimensi secara konsisten. Untuk kebutuhan sintesis karakter anime beresolusi $512 times 512$ piksel yang akurat terhadap _tag_ atribut, diperlukan bobot model LDM _pretrained_ berbasis _Stable Diffusion_ 1.5 yang telah melalui proses _fine-tuning_ khusus pada _dataset_ ilustrasi anime beranotasi _tag_ Danbooru. Berikut adalah tiga kandidat model LDM domain citra anime _open source_ yang relevan dalam literatur.
+Model dasar _Stable Diffusion_ (seperti SD v1.4 dan v1.5) dilatih pada _dataset_ foto dan ilustrasi umum sehingga kurang konsisten dalam merepresentasikan gaya visual ilustrasi anime dua dimensi maupun kosakata atribut anime. Untuk kebutuhan sintesis karakter anime beresolusi $512 times 512$ piksel, diperlukan bobot model LDM _pretrained_ berbasis _Stable Diffusion_ 1.5 yang telah disesuaikan secara khusus untuk domain ilustrasi anime. Berikut adalah tiga kandidat model LDM domain citra anime _open source_ yang tersedia secara terbuka untuk dievaluasi pada tahap eksperimen.
 
 ==== _MeinaMix_
 
-_MeinaMix_ @meina2023meinamix merupakan model LDM domain ilustrasi anime berbasis _Stable Diffusion_ 1.5 yang dirancang untuk menghasilkan garis ilustrasi (_lineart_) yang bersih, kontras warna yang tegas, serta responsivitas tinggi terhadap kombinasi _tag_ Danbooru pada resolusi _native_ $512 times 512$ piksel. Karakteristik garis yang bersih dan pemisahan atribut wajah yang jelas berpotensi mendukung ketajaman visual serta keterbacaan atribut pada citra yang dibangkitkan.
+_MeinaMix_ @meina2023meinamix merupakan model LDM domain ilustrasi anime berbasis _Stable Diffusion_ 1.5 yang dirilis secara terbuka dengan tujuan menghasilkan ilustrasi berkualitas baik menggunakan _prompt_ yang ringkas (_little prompting_). Dokumentasi resminya juga menyertakan rekomendasi parameter inferensi seperti _guidance scale_ sebesar 7, _Clip Skip_ 2, serta penggunaan _negative prompt_ untuk menjaga kualitas visual keluaran.
 
 ==== _Anything V5_
 
-_Anything V5_ @windfromtheeast2023anythingv5 merupakan penerus generasi sebelumnya dalam seri _Anything_ yang berfokus pada gaya ilustrasi anime dua dimensi berdetail tinggi dengan integritas struktur anatomi wajah dan ketebalan _lineart_ yang lebih stabil pada resolusi _native_ $512 times 512$ piksel. Model ini dirancang agar responsif terhadap kosakata _tag_ Danbooru untuk merepresentasikan kombinasi warna rambut, warna mata, ekspresi, dan aksesori secara konsisten.
+_Anything V5_ @yuno2023anythingv5 merupakan salah satu model LDM domain ilustrasi anime _open source_ berbasis _Stable Diffusion_ 1.5 dalam seri _Anything_ yang tersedia pada repositori resminya melalui versi V5.0 serta varian _ink_base_ sebagai pembaruan penerus generasi sebelumnya seperti _Anything V3.0_. Ketersediaan bobot _pretrained_ berbasis _Stable Diffusion_ 1.5 menjadikannya salah satu kandidat pembangkit ilustrasi anime yang dapat dievaluasi pada tahap eksperimen.
 
 ==== _Counterfeit-V3.0_
 
-_Counterfeit-V3.0_ @gsdf2023counterfeit merupakan pengembangan lanjutan dari seri _Counterfeit_ berbasis _Stable Diffusion_ 1.5 yang menekankan ketajaman detail mata, pencahayaan bersih, serta reproduksi aksesori wajah berukuran kecil (seperti kacamata, topi, dan perhiasan) pada resolusi _native_ $512 times 512$ piksel. Kepatuhannya terhadap _tag_ atribut Danbooru menjadikannya salah satu kandidat potensial untuk menjaga keterbacaan atribut berukuran kecil.
+_Counterfeit-V3.0_ @gsdf2023counterfeit merupakan pengembangan lanjutan dari seri _Counterfeit_ berbasis _Stable Diffusion_ 1.5. Menurut dokumentasi resminya, model ini memanfaatkan BLIP-2 pada sebagian proses pelatihannya sehingga _prompt_ berbahasa alami dapat bekerja secara efektif, menerapkan penggabungan bobot dengan nilai negatif untuk meningkatkan ekspresivitas, serta menyediakan _Negative Embedding_ khusus, meskipun pembuatnya mencatat potensi peningkatan galat anatomi akibat prioritas kebebasan komposisi.
 
 === Pengendalian Spasial dengan ControlNet
 
@@ -162,7 +162,7 @@ Dalam penelitian ekstraksi atribut maupun pembangkitan ilustrasi anime, _dataset
 
 === _Illustration2Vec_
 
-_Illustration2Vec_ @saito2015i2v adalah model CNN _pretrained_ berbasis arsitektur VGG-16 yang dilatih pada _dataset_ citra ilustrasi untuk mengekstraksi representasi vektor semantik berdimensi 4.096 serta memprediksi nilai probabilitas kemunculan 512 _tag_ atribut visual karakter anime. Sebagai model ekstraktor generasi awal berbasis VGG-16, cakupan kosakata _Illustration2Vec_ terbatas pada 512 label atribut visual dengan presisi pengenalan yang menurun pada fitur berukuran kecil.
+_Illustration2Vec_ @saito2015i2v adalah model CNN _pretrained_ yang mengadopsi konfigurasi lapisan konvolusi VGG-11 (model A pada #cite(<simonyan2015vgg>, form: "prose")) dan dilatih pada sekitar 1,3 juta citra ilustrasi dari Danbooru serta Safebooru. Model ini menyediakan ekstraksi vektor fitur semantik berdimensi 4.096 serta cabang prediksi _tag_ yang mengganti lapisan _fully connected_ dengan lapisan konvolusi dan _average pooling_ untuk memprediksi 1.539 _tag_ (terdiri atas 512 _general tags_, 512 _copyright tags_, 512 _character tags_, dan 3 _rating tags_). Keterbatasan cakupan 512 _general tags_ visual tersebut membatasi ragam atribut wajah yang dapat dikenali secara rinci.
 
 === Model _Auto-Tagger_ Modern Domain Citra Anime
 
@@ -271,16 +271,16 @@ Konsep CIS pertama kali diperkenalkan oleh #cite(<zhou2015coverless>, form: "pro
 
 Meskipun efektif menghindari modifikasi piksel, pendekatan CIS berbasis pencarian citra memiliki dua keterbatasan utama. Pertama, sistem memerlukan basis data citra berskala sangat besar pada tahap persiapan untuk menjamin ketersediaan kombinasi nilai _hash_ yang cocok dengan pesan rahasia. Kedua, kapasitas penyembunyian (_payload capacity_) per citra sangat rendah (sekitar 8 hingga 18 bit per citra) sehingga pengiriman pesan berukuran sedang membutuhkan transmisi ratusan hingga ribuan citra sekaligus @cao2020coverless @rehman2024coverless.
 
-=== CIS Berbasis _Conditional GAN_ pada Citra Angka Tulisan Tangan
+=== CIS Berbasis _Auxiliary Classifier GAN_ pada Citra Angka Tulisan Tangan
 
-Penelitian #cite(<liu2017coverless>, form: "prose") merupakan salah satu studi pelopor yang mengintegrasikan arsitektur GAN ke dalam skema _coverless information hiding_. Penelitian tersebut menggunakan _dataset_ angka tulisan tangan MNIST dan memanfaatkan sembilan label kategori angka (1 hingga 9) untuk mengodekan segmen informasi rahasia. Label kategori tersebut digunakan sebagai kondisi _constraint_ pada _Conditional GAN_ untuk membangkitkan citra angka tulisan tangan sintetis yang kemudian dikirimkan kepada penerima, sebagaimana ditunjukkan pada @fig-cis-gan-awal.
+Penelitian #cite(<liu2017coverless>, form: "prose") merupakan salah satu studi pelopor yang mengintegrasikan arsitektur GAN ke dalam skema _coverless information hiding_. Penelitian tersebut menggunakan _dataset_ angka tulisan tangan MNIST ($28 times 28$ piksel, _grayscale_) dan memanfaatkan sepuluh label kategori angka (0 hingga 9) sebagai masukan kondisional pada ACGAN untuk menyintesis citra angka tulisan tangan yang mewakili entri kamus pemetaan teks rahasia (setiap empat digit dipetakan menjadi 10.000 kombinasi kode), sebagaimana ditunjukkan pada @fig-cis-gan-awal.
 
 #figure(
   image("../assets/gambar-2-2-cis-gan.png", width: 85%),
   caption: [Citra _stego_ CIS generasi awal @liu2017coverless],
 ) <fig-cis-gan-awal>
 
-Meskipun berhasil membuktikan bahwa citra hasil sintesis GAN dapat membawa pesan tanpa modifikasi sampul, metode tersebut memiliki kapasitas penyembunyian yang sangat rendah (sekitar 3 bit per citra), terbatas pada citra hitam-putih beresolusi rendah ($28 times 28$ piksel), rentan mengalami kegagalan ekstraksi akibat distorsi kecil, serta mudah menimbulkan kecurigaan apabila ditransmisikan dalam jumlah besar.
+Meskipun berhasil membuktikan bahwa citra hasil sintesis GAN dapat membawa informasi rahasia tanpa memodifikasi citra sampul, metode tersebut masih terbatas pada ruang label 10 digit sederhana beresolusi rendah ($28 times 28$ piksel hitam-putih), sehingga pola digitnya mudah dikenali secara visual oleh pengamat dan berisiko menimbulkan kecurigaan apabila ditransmisikan dalam jumlah besar.
 
 === CIS Berbasis Pembangkitan Karakter Anime Menggunakan ACGAN
 
@@ -322,14 +322,14 @@ Pada tahap pembangkitan citra, _Generator_ ACGAN menghasilkan citra wajah anime 
   caption: [Arsitektur pembangkitan citra _stego_ dan ekstraksi rahasia @rehman2024coverless],
 ) <fig-rehman-arch>
 
-Inovasi tersebut meningkatkan kapasitas penyembunyian menjadi 17 bit per karakter (1.088 bit pada matriks _grid_ $8 times 8$), menurunkan nilai BER pada skenario serangan rotasi, _scaling_, serta variasi derau (_Gaussian_, _Salt & Pepper_, dan _Speckle noise_), serta bebas dari indikasi penyisipan saat diuji menggunakan perangkat steganalisis _Unmasking Deception_, _Stegdetect_, _StegExpose_, dan _StegoSuite_.
+Inovasi tersebut meningkatkan kapasitas penyembunyian menjadi 17 bit per karakter (1.088 bit pada matriks _grid_ $8 times 8$), menurunkan nilai BER pada skenario serangan rotasi, _scaling_, serta variasi derau (_Gaussian_, _Salt & Pepper_, dan _Speckle noise_), serta tidak terdeteksi sebagai citra _stego_ pada format matriks _grid_ $8 times 8$ saat diuji menggunakan perangkat steganalisis _Unmasking Deception_, _Stegdetect_, _StegExpose_, dan _StegoSuite_.
 
 Meskipun demikian, hasil evaluasi pada #cite(<rehman2024coverless>, form: "prose") masih menyisakan empat celah teknis utama yang menjadi dasar persoalan pada penelitian ini. Pertama, meskipun atribut pita (_ribbon_) membaik dari 0,4973 pada ACGAN menjadi 0,8770 pasca-SRGAN, lima atribut berukuran kecil lainnya tetap mencatat nilai _F1-Score_ rendah pada rentang 0,46 hingga 0,56 pasca-SRGAN, yaitu _hair style_ (0,4678), _glasses_ (0,4939), _hat_ (0,5008), _smile_ (0,5116), dan _jewelry_ (0,5677) akibat _class imbalance_ serta ketiadaan mekanisme _attention_ spasial pada ACGAN. Kedua, pengirim dan penerima harus menjalankan dua jaringan GAN secara berantai (ACGAN diikuti SRGAN) karena pembangkit utama belum mampu menghasilkan citra beresolusi $512 times 512$ piksel secara langsung. Ketiga, penggunaan _Illustration2Vec_ generasi lama yang hanya mengenali 512 _tag_ membatasi presisi pembacaan atribut kecil dan tetap rentan terhadap serangan geometri seperti rotasi. Keempat, skema 12 atribut tersebut membatasi kapasitas maksimal hingga 1.088 bit dalam satu matriks _grid_ $8 times 8$.
 
 === CIS Berbasis Model Difusi
 
-Penerapan model difusi pada bidang CIS mulai dieksplorasi untuk memanfaatkan stabilitas distribusi dan kealamian visual citra sintetisnya. #cite(<peng2023stegaddpm>, form: "prose") mengusulkan StegaDDPM, yaitu skema steganografi generatif yang menyematkan deretan bit pesan rahasia secara langsung ke dalam proses _sampling_ distribusi mundur DDPM dan merekonstruksi lintasan _sampling_ tersebut di sisi penerima menggunakan _seed_ acak bersama. Selanjutnya, #cite(<yu2023cross>, form: "prose") memperkenalkan kerangka kerja CRoSS berbasis _Stable Diffusion_ tanpa pelatihan ulang (_training-free_) yang memetakan citra rahasia ke ruang laten melalui proses inversi _Denoising Diffusion Implicit Model_ (DDIM) untuk membangkitkan citra _stego_ yang tampak wajar serta tahan terhadap berbagai detektor steganalisis maupun degradasi transmisi ringan.
+Penerapan model difusi pada bidang CIS mulai dieksplorasi untuk memanfaatkan stabilitas distribusi dan kealamian visual citra sintetisnya. #cite(<peng2023stegaddpm>, form: "prose") mengusulkan StegaDDPM, yaitu skema steganografi generatif yang menyematkan deretan bit pesan rahasia secara langsung ke dalam proses _sampling_ distribusi mundur DDPM dan merekonstruksi lintasan _sampling_ tersebut di sisi penerima menggunakan _seed_ acak bersama. Selanjutnya, #cite(<yu2023cross>, form: "prose") memperkenalkan kerangka kerja CRoSS berbasis _Stable Diffusion_ tanpa pelatihan ulang (_training-free_) yang memetakan citra rahasia ke ruang laten melalui proses inversi _Denoising Diffusion Implicit Model_ (DDIM) untuk membangkitkan citra wadah yang tampak wajar serta tahan terhadap deteksi steganalisis maupun degradasi transmisi ringan.
 
-Meskipun kedua penelitian tersebut mengonfirmasi potensi keamanan model difusi pada CIS, penyandian pesan di dalam trajektori derau atau inversi DDIM menyisakan kendala teknis tersendiri. Ekstraksi pesan sangat bergantung pada kesesuaian rekonstruksi lintasan laten dari piksel citra yang diterima, sehingga rentan terhadap akumulasi galat numerik inversi dan menuntut pembatasan parameter panduan (seperti nilai skala $w$ minimal agar proses inversi tetap akurat pada #cite(<yu2023cross>, form: "prose")). Selain itu, perubahan koordinat piksel akibat transformasi geometri seperti rotasi maupun _scaling_ merusak keselarasan posisi spasial yang dibutuhkan untuk membalikkan lintasan _sampling_ @peng2023stegaddpm @yu2023cross.
+Meskipun kedua penelitian tersebut mengonfirmasi potensi keamanan model difusi pada CIS, pendekatannya memiliki karakteristik dan batasan yang berbeda dari kebutuhan penyandian pesan teks. Pada CRoSS @yu2023cross, sistem dirancang untuk menyembunyikan satu citra rahasia utuh (bukan aliran bit teks bebas), menuntut penetapan _guidance scale_ ke nilai 1 demi menjaga keterbalikan _zero-shot_ sehingga membatasi fleksibilitas penyuntingan konten global, serta menyisakan celah akurasi piksel karena inversi difusi _zero-shot_ tidak dijamin secara matematis. Sementara itu, skema berbasis proses _sampling_ seperti StegaDDPM @peng2023stegaddpm bergantung pada pemetaan lintasan distribusi selama tahap pembangkitan di ruang piksel.
 
-Celah antara keterbatasan sintesis atribut pada ACGAN-SRGAN @rehman2024coverless dan kerentanan inversi trajektori pada CIS berbasis difusi tersebut melandasi usulan penelitian ini untuk mengeksplorasi penggabungan pembangkitan satu tahap LDM bersama ControlNet dengan penyandian pesan berbasis atribut semantik wajah karakter anime.
+Batasan keterbacaan atribut pada ACGAN-SRGAN @rehman2024coverless dan keterbatasan penyandian berbasis inversi difusi tersebut melandasi usulan penelitian ini untuk mengeksplorasi penggabungan pembangkitan satu tahap LDM bersama ControlNet dengan penyandian pesan teks berbasis atribut semantik wajah karakter anime.
