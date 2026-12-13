@@ -196,6 +196,18 @@ Sebaliknya, apabila panjang pesan rahasia yang hendak dikirimkan adalah $C$ bit 
 
 $ N >= ceil(sqrt(C / B_"char")) $ <eq-grid-size>
 
+=== Akurasi Ekstraksi Atribut (_Precision_, _Recall_, dan _F1-Score_)
+
+Akurasi klasifikasi _multi-label_ atribut visual dievaluasi menggunakan _Precision_, _Recall_, dan _F1-Score_ berdasarkan jumlah prediksi benar positif (_True Positive_, $"TP"$), positif palsu (_False Positive_, $"FP"$), serta negatif palsu (_False Negative_, $"FN"$). _Precision_ mengukur ketepatan atribut yang diprediksi hadir sebagaimana dirumuskan pada @eq-precision, sedangkan _Recall_ mengukur proporsi atribut target yang berhasil terdeteksi sebagaimana dinyatakan pada @eq-recall.
+
+$ "Precision" = "TP" / ("TP" + "FP") $ <eq-precision>
+
+$ "Recall" = "TP" / ("TP" + "FN") $ <eq-recall>
+
+Untuk merangkum keseimbangan antara _Precision_ dan _Recall_ menjadi satu nilai tunggal, terutama pada _dataset_ dengan distribusi atribut yang tidak seimbang, digunakan rata-rata harmonis _F1-Score_ seperti pada @eq-f1.
+
+$ "F1-Score" = (2 times "Precision" times "Recall") / ("Precision" + "Recall") $ <eq-f1>
+
 === Kejelasan Citra (_Image Clarity_)
 
 Metrik kejelasan citra (_image clarity_) tanpa referensi digunakan untuk mengukur ketajaman tepi, kontras, serta kemurnian struktur visual citra tanpa memerlukan citra referensi pembanding. Beberapa metrik kejelasan citra tanpa referensi yang umum digunakan meliputi:
