@@ -121,19 +121,19 @@ Arsitektur lengkap LDM yang memperlihatkan hubungan antara ruang piksel, ruang l
 
 === Model LDM _Pretrained_ untuk Domain Citra Anime
 
-Model dasar _Stable Diffusion_ (seperti SD v1.4 dan v1.5) dilatih pada _dataset_ foto dan ilustrasi umum sehingga kurang konsisten dalam merepresentasikan gaya visual ilustrasi anime dua dimensi maupun kosakata atribut anime. Untuk kebutuhan sintesis karakter anime beresolusi $512 times 512$ piksel, diperlukan bobot model LDM _pretrained_ berbasis _Stable Diffusion_ 1.5 yang telah disesuaikan secara khusus untuk domain ilustrasi anime. Berikut adalah tiga kandidat model LDM domain citra anime _open source_ yang tersedia secara terbuka untuk dievaluasi pada tahap eksperimen.
+Model dasar _Stable Diffusion_ (seperti SD v1.4 dan v1.5) dilatih pada _dataset_ foto dan ilustrasi umum sehingga kurang konsisten dalam merepresentasikan gaya ilustrasi anime dua dimensi maupun kosakata atribut _booru_. Untuk kebutuhan sintesis karakter anime beresolusi _native_ $512 times 512$ piksel yang selaras dengan kosakata _tag_ Danbooru pada sisi ekstraktor, diperlukan bobot model LDM _pretrained_ berbasis arsitektur _Stable Diffusion_ 1.4/1.5 yang telah disesuaikan untuk domain ilustrasi anime. Berikut adalah tiga kandidat model LDM domain citra anime _open source_ yang populer, terdokumentasi secara resmi, serta digunakan pada literatur penelitian difusi.
+
+==== _Waifu Diffusion v1.3_
+
+_Waifu Diffusion v1.3_ @mercurio2022waifudiffusion merupakan model LDM domain ilustrasi anime hasil _fine-tuning_ langsung dari _Stable Diffusion_ v1.4 (beresolusi _native_ $512 times 512$ piksel) menggunakan 680.000 pasangan citra-teks dari situs _booru_ selama 10 _epoch_ dengan _learning rate_ $5 times 10^(-6)$ dan format _tag booru_ dipisah koma. Model ini merupakan salah satu bobot difusi anime terbuka yang terdokumentasi secara transparan dan dijadikan rujukan model difusi anime pihak ketiga pada literatur seperti #cite(<chou2023backdoor>, form: "prose").
 
 ==== _MeinaMix_
 
-_MeinaMix_ @meina2023meinamix merupakan model LDM domain ilustrasi anime berbasis _Stable Diffusion_ 1.5 yang dirilis secara terbuka dengan tujuan menghasilkan ilustrasi berkualitas baik menggunakan _prompt_ yang ringkas (_little prompting_). Dokumentasi resminya juga menyertakan rekomendasi parameter inferensi seperti _guidance scale_ sebesar 7, _Clip Skip_ 2, serta penggunaan _negative prompt_ untuk menjaga kualitas visual keluaran.
+_MeinaMix_ @meina2023meinamix merupakan model LDM domain ilustrasi anime berbasis _Stable Diffusion_ 1.5 yang dirilis secara terbuka dengan tujuan menghasilkan ilustrasi berkualitas baik menggunakan _prompt_ yang ringkas (_little prompting_). Dokumentasi resminya menyertakan rekomendasi parameter inferensi seperti _guidance scale_ sebesar 7, _Clip Skip_ 2, serta penggunaan _negative prompt_. Selain sangat populer di komunitas _open source_, _MeinaMix_ juga dipilih secara eksplisit sebagai _checkpoint_ khusus anime berbasis SD 1.5 dalam evaluasi penelitian #cite(<ju2024brushnet>, form: "prose").
 
-==== _Anything V5_
+==== _Counterfeit-V2.5_
 
-_Anything V5_ @yuno2023anythingv5 merupakan salah satu model LDM domain ilustrasi anime _open source_ berbasis _Stable Diffusion_ 1.5 dalam seri _Anything_ yang tersedia pada repositori resminya melalui versi V5.0 serta varian _ink_base_ sebagai pembaruan penerus generasi sebelumnya seperti _Anything V3.0_. Ketersediaan bobot _pretrained_ berbasis _Stable Diffusion_ 1.5 menjadikannya salah satu kandidat pembangkit ilustrasi anime yang dapat dievaluasi pada tahap eksperimen.
-
-==== _Counterfeit-V3.0_
-
-_Counterfeit-V3.0_ @gsdf2023counterfeit merupakan pengembangan lanjutan dari seri _Counterfeit_ berbasis _Stable Diffusion_ 1.5. Menurut dokumentasi resminya, model ini memanfaatkan BLIP-2 pada sebagian proses pelatihannya sehingga _prompt_ berbahasa alami dapat bekerja secara efektif, menerapkan penggabungan bobot dengan nilai negatif untuk meningkatkan ekspresivitas, serta menyediakan _Negative Embedding_ khusus, meskipun pembuatnya mencatat potensi peningkatan galat anatomi akibat prioritas kebebasan komposisi.
+_Counterfeit-V2.5_ @gsdf2023counterfeit merupakan model LDM domain ilustrasi anime berbasis _Stable Diffusion_ 1.5 yang dirancang untuk kemudahan pembangkitan gaya anime serta kompatibel dengan pustaka _diffusers_. Dokumentasi resminya mencontohkan penggunaan _prompt_ berbasis deretan _tag_ bergaya Danbooru yang dipisah koma bersama _negative prompt embedding_ (_EasyNegative_), dan model ini turut digunakan sebagai salah satu varian resmi SD 1.5 dalam evaluasi penelitian #cite(<shi2024dragdiffusion>, form: "prose").
 
 === Pengendalian Spasial dengan ControlNet
 
@@ -172,7 +172,7 @@ $ cal(L)_"BCE" = - 1/K sum_(k=1)^K (y_k log hat(y)_k + (1 - y_k) log(1 - hat(y)_
 
 ==== DeepDanbooru
 
-DeepDanbooru @kim2019deepdanbooru merupakan model estimasi _tag_ (_auto-tagger_) domain ilustrasi anime yang mengadopsi arsitektur ResNet @he2016resnet dan dilatih pada jutaan citra beranotasi dari _dataset_ Danbooru @branwen2015danbooru. Penggunaan _residual skip-connection_ pada ResNet memungkinkan pelatihan jaringan yang jauh lebih dalam tanpa mengalami masalah _vanishing gradient_, sehingga DeepDanbooru mampu mempelajari representasi fitur visual yang lebih kaya dibandingkan _Illustration2Vec_.
+DeepDanbooru @kim2019deepdanbooru merupakan model estimasi _tag_ (_auto-tagger_) domain ilustrasi anime yang mengadopsi arsitektur ResNet @he2016resnet dan dilatih pada jutaan citra beranotasi dari _dataset_ Danbooru @branwen2015danbooru. Penggunaan _residual skip-connection_ pada ResNet memungkinkan pelatihan jaringan yang jauh lebih dalam tanpa mengalami masalah _vanishing gradient_, sehingga DeepDanbooru mampu mempelajari representasi fitur visual yang lebih kaya dibandingkan _Illustration2Vec_. Model ini juga banyak digunakan pada literatur sebagai anotator _tag_ atribut wajah awal, seperti pada #cite(<liu2023facechain>, form: "prose").
 
 ==== WD ConvNeXt v3
 
@@ -180,7 +180,7 @@ Model wd-convnext-tagger-v3 @smilingwolf2024convnext merupakan generasi ketiga s
 
 ==== WD SwinV2 v3
 
-Model wd-swinv2-tagger-v3 @smilingwolf2024swinv2 merupakan varian generasi ketiga berbasis arsitektur _Swin Transformer_ @liu2021swin yang turut dilatih pada _dataset_ Danbooru v3 dengan strategi penskalaan kerugian berbasis frekuensi _tag_. Model ini membangun peta fitur hierarkis dan menghitung _self-attention_ di dalam jendela lokal yang bergeser (_shifted windows_). Mekanisme _shifted window self-attention_ memungkinkan model menangkap hubungan konteks global sekaligus detail lokal beresolusi tinggi, seperti aksesori wajah berukuran kecil, dengan kompleksitas komputasi linier terhadap ukuran citra. Kemampuan tersebut menjadikan model ini salah satu kandidat _auto-tagger_ yang potensial untuk mendeteksi atribut visual secara lebih presisi.
+Model wd-swinv2-tagger-v3 @smilingwolf2024swinv2 merupakan varian generasi ketiga berbasis arsitektur _Swin Transformer_ @liu2021swin yang turut dilatih pada _dataset_ Danbooru v3 dengan strategi penskalaan kerugian berbasis frekuensi _tag_. Model ini membangun peta fitur hierarkis dan menghitung _self-attention_ di dalam jendela lokal yang bergeser (_shifted windows_). Mekanisme _shifted window self-attention_ memungkinkan model menangkap hubungan konteks global sekaligus detail lokal beresolusi tinggi, seperti aksesori wajah berukuran kecil, dengan kompleksitas komputasi linier terhadap ukuran citra. Seri _SwinV2 tagger_ yang dilatih pada Danbooru ini juga dimanfaatkan secara luas dalam penelitian sintesis ilustrasi, termasuk untuk membangkitkan _prompt_ pelatihan pada #cite(<lin2024sketch2manga>, form: "prose").
 
 == Metrik Evaluasi Sistem _Coverless Image Steganography_
 
