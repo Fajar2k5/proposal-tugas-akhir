@@ -4,7 +4,7 @@ Bab ini menguraikan rencana pelaksanaan tugas akhir yang mencakup jadwal pengerj
 
 == Jadwal
 
-Pelaksanaan tugas akhir direncanakan berlangsung selama 16 minggu (empat bulan) yang terbagi ke dalam tahapan teknis sesuai metodologi pada Subbab I.5 serta penyusunan laporan akhir dan persiapan sidang. Rincian jadwal pengerjaan disajikan pada @tab-jadwal.
+Pelaksanaan tugas akhir direncanakan berlangsung selama 16 minggu, dimulai pada minggu ketiga Januari hingga minggu kedua Mei, yang terbagi ke dalam tahapan teknis sesuai metodologi pada Subbab I.5 serta penyusunan laporan akhir dan persiapan sidang. Rincian jadwal pengerjaan disajikan pada @tab-jadwal.
 
 #figure(
   {
@@ -19,11 +19,12 @@ Pelaksanaan tugas akhir direncanakan berlangsung selama 16 minggu (empat bulan) 
       table.header(
         table.cell(rowspan: 2, align: center + horizon)[*No*],
         table.cell(rowspan: 2, align: center + horizon)[*Kegiatan*],
-        table.cell(colspan: 4, align: center)[*Bulan 1*],
-        table.cell(colspan: 4, align: center)[*Bulan 2*],
-        table.cell(colspan: 4, align: center)[*Bulan 3*],
-        table.cell(colspan: 4, align: center)[*Bulan 4*],
-        [1], [2], [3], [4], [5], [6], [7], [8], [9], [10], [11], [12], [13], [14], [15], [16],
+        table.cell(colspan: 2, align: center)[*Jan*],
+        table.cell(colspan: 4, align: center)[*Februari*],
+        table.cell(colspan: 4, align: center)[*Maret*],
+        table.cell(colspan: 4, align: center)[*April*],
+        table.cell(colspan: 2, align: center)[*Mei*],
+        [3], [4], [1], [2], [3], [4], [1], [2], [3], [4], [1], [2], [3], [4], [1], [2],
       ),
       [1], [Analisis masalah dan kurasi atribut _dataset_],
         mark, mark, [], [], [], [], [], [], [], [], [], [], [], [], [], [],
