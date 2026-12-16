@@ -18,7 +18,6 @@
       inset: 6pt,
       table.header([*Singkatan*], [*Keterangan*]),
       [ACGAN], [_Auxiliary Classifier Generative Adversarial Network_],
-      [ASCII], [_American Standard Code for Information Interchange_],
       [BER], [_Bit Error Rate_],
       [CGAN], [_Conditional Generative Adversarial Network_],
       [CIS], [_Coverless Image Steganography_],
@@ -49,11 +48,10 @@
       [_Auto-Tagger_], [Model klasifikasi _multi-label_ yang secara otomatis memprediksi himpunan _tag_ atribut visual pada citra.],
       [_Carrier Image_], [Citra pembawa atau citra sampul yang dimodifikasi pada steganografi konvensional untuk menyisipkan pesan.],
       [_Clean Channel_], [Kondisi saluran transmisi ideal tanpa gangguan pemrosesan citra, derau, maupun serangan geometri.],
-      [_Cross-Attention_], [Mekanisme _attention_ yang menyelaraskan fitur spasial citra dengan representasi token teks atau _tag_ atribut.],
-      [_Denoising_], [Proses pembalikan derau secara bertahap pada model difusi untuk merekonstruksi citra bersih.],
-      [_Dummy Cell_], [Sel citra karakter acak pada posisi indeks 0 matriks _grid_ yang berfungsi sebagai pengecoh pola distribusi pesan.],
+      [_Cross-Attention_], [Mekanisme _attention_ yang menyesuaikan fitur spasial citra dengan representasi token teks atau _tag_ atribut.],
+      [_Denoising_], [Proses pembalikan derau/_noise_ secara bertahap pada model difusi untuk merekonstruksi citra bersih.],
       [_Mode Collapse_], [Kegagalan model generatif tipe GAN yang hanya menghasilkan variasi citra yang terbatas atau seragam.],
-      [_Stego Image_], [Citra keluaran yang membawa informasi rahasia dan ditransmisikan melalui saluran komunikasi publik.],
+      [_Stego Image_], [Citra yang membawa informasi rahasia dan ditransmisikan melalui saluran komunikasi publik.],
     )
   ],
 )
@@ -75,8 +73,8 @@
 #bibliography("references.bib", style: "apa", title: [DAFTAR PUSTAKA])
 
 // ==========================================
-// LAMPIRAN
+// LAMPIRAN (disembunyikan sementara)
 // ==========================================
 
-#show: appendix
-#include "chapters/99-lampiran.typ"
+// #show: appendix
+// #include "chapters/99-lampiran.typ"

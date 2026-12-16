@@ -423,19 +423,17 @@
     outline(title: none, depth: 3, indent: 1.5em, target: target)
   }
 
-  // --- DAFTAR LAMPIRAN ---
-  pagebreak()
-  align(center)[
-    #set par(first-line-indent: 0pt, justify: false)
-    #text(size: 14pt, weight: "bold")[DAFTAR LAMPIRAN]
-  ]
-  v(2.2em)
+  // --- DAFTAR LAMPIRAN (tampil otomatis jika ada lampiran) ---
   context {
     let app-markers = query(<appendix-start>)
     if app-markers.len() > 0 {
+      pagebreak()
+      align(center)[
+        #set par(first-line-indent: 0pt, justify: false)
+        #text(size: 14pt, weight: "bold")[DAFTAR LAMPIRAN]
+      ]
+      v(2.2em)
       outline(title: none, depth: 3, indent: 1.5em, target: selector(heading).after(<appendix-start>))
-    } else {
-      align(center)[\<jika diperlukan\>]
     }
   }
 
