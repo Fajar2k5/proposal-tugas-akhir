@@ -9,7 +9,7 @@
   advisor2: none,
   nip2: none,
   date: "<tanggal>",
-  month-year: "<Bulan> <Tahun>",
+  month-year: "Desember 2026",
   glossary: [
     #table(
       columns: (3.2cm, 1fr),
