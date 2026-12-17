@@ -35,7 +35,7 @@ Pelaksanaan tugas akhir direncanakan berlangsung selama 26 minggu, dimulai pada 
         [], [], [], [], [], mark, mark, mark, mark, mark, [], [], [], [],
       [5], [Integrasi modul LDM, _post-verification_, dan _grid_ $8 times 8$],
         [], [], [], [], [], [], [], [], mark, mark, mark, mark, mark, mark,
-      [6], [Evaluasi komparatif pasangan model pada _clean channel_],
+      [6], [Evaluasi komparatif kandidat LDM pada _clean channel_],
         [], [], [], [], [], [], [], [], [], [], [], [], [], mark,
     )
   },
@@ -62,7 +62,7 @@ Pelaksanaan tugas akhir direncanakan berlangsung selama 26 minggu, dimulai pada 
       ),
       [5], [Integrasi modul LDM, _post-verification_, dan _grid_ $8 times 8$],
         mark, [], [], [], [], [], [], [], [], [], [], [],
-      [6], [Evaluasi komparatif pasangan model pada _clean channel_],
+      [6], [Evaluasi komparatif kandidat LDM pada _clean channel_],
         mark, mark, mark, [], [], [], [], [], [], [], [], [],
       [7], [Pengujian ketahanan serangan, ketajaman, dan steganalisis],
         [], [], mark, mark, mark, mark, mark, [], [], [], [], [],
@@ -78,7 +78,7 @@ Pelaksanaan tugas akhir direncanakan berlangsung selama 26 minggu, dimulai pada 
 Berikut merupakan lima risiko tertinggi yang dapat muncul selama pengerjaan tugas akhir beserta rencana mitigasinya.
 
 + Kegagalan sintesis atribut pada model LDM, seperti kesalahan semantik atau warna yang tertukar, pengabaian atribut tertentu, kemunculan atribut yang tidak diminta, maupun tidak konsistennya komposisi dan orientasi wajah (misalnya karakter menoleh ke samping, terpotong, atau terlalu jauh dari bingkai) sehingga proses _post-verification_ berulang kali gagal. Mitigasi dilakukan melalui kurasi himpunan atribut wajah yang lebih baik, pengaturan _prompt weighting_ dan _negative prompt_, penyesuaian batas percobaan _post-verification_, serta penambahan kendali spasial seperti ControlNet @zhang2023controlnet apabila pengaturan _prompt_ belum mencukupi.
-+ Pergeseran karakteristik atau distribusi visual citra sintetis LDM dari citra asli Danbooru yang dapat menurunkan akurasi _auto-tagger_ sehingga diperlukan kalibrasi _threshold_ per kategori atribut pada sampel validasi serta pemilihan pasangan kombinasi LDM dan _auto-tagger_ terbaik.
++ Pergeseran karakteristik atau distribusi visual citra sintetis LDM dari citra asli Danbooru yang dapat menurunkan akurasi _auto-tagger_ sehingga diperlukan kalibrasi _threshold_ per kategori atribut pada sampel validasi, pemilihan model LDM terbaik, atau penyesuaian ke model _auto-tagger_ Danbooru alternatif apabila kendala distribusi atau sumber daya komputasi terjadi.
 + Terdapat kemungkinan _error propagation_ pada proses dekode dengan model LSTM akibat kesalahan pembacaan label awal sehingga diperlukan pengurutan slot atribut berdasarkan tingkat keandalan/akurasi serta kurasi yang lebih ketat pada _tag_ atribut visual untuk pelatihan LSTM.
 + Keterbatasan sumber daya komputasi dan tingginya waktu inferensi pembangkitan 64 sub-citra beresolusi $512 times 512$ piksel per citra _stego_ sehingga diperlukan layanan penyedia GPU untuk melakukan pembangkitan citra, _auto-tagger_, maupun pelatihan model LSTM.
 + Tingginya nilai BER pada skenario serangan geometri ekstrem dan derau berat sehingga diperlukan pemilihan himpunan atribut dengan kejelasan dan ketahanan visual tinggi saat kurasi serta penanggulangan lain untuk menjaga ketahanan dari serangan.
