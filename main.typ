@@ -8,7 +8,7 @@
   nip1: "196512101994021001",
   advisor2: none,
   nip2: none,
-  date: "<tanggal>",
+  date: "18 Desember 2026",
   month-year: "Desember 2026",
   glossary: [
     #table(

@@ -30,11 +30,11 @@
   <text x="409" y="57">atribut wajah oleh</text>
   <text x="409" y="76">LSTM &amp; PRNG</text>
 
-  <!-- 4. Pembangkitan LDM & ControlNet -->
+  <!-- 4. Pembangkitan LDM & Post-Verification -->
   <rect x="510" y="12" width="146" height="84" class="box"/>
-  <text x="583" y="38">Pembangkitan citra</text>
-  <text x="583" y="57">karakter anime oleh</text>
-  <text x="583" y="76">LDM &amp; ControlNet</text>
+  <text x="583" y="38">Pembangkitan LDM</text>
+  <text x="583" y="57">&amp; <tspan class="it">post-verification</tspan></text>
+  <text x="583" y="76">(<tspan class="it">auto-tagger</tspan>)</text>
 
   <!-- 5. Penyusunan & Pengacakan Grid -->
   <rect x="684" y="12" width="146" height="84" class="box"/>
