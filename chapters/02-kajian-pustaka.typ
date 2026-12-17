@@ -10,19 +10,17 @@ Metode steganografi tradisional umumnya memodifikasi redundansi spasial atau fre
 
 _Coverless Image Steganography_ (CIS) atau _Coverless Information Hiding_ (CIH) merupakan teknik penyembunyian informasi yang tidak melakukan modifikasi terhadap citra pembawa. Istilah _coverless_ berarti tidak ada citra sampul eksternal yang dimodifikasi untuk menampung pesan @zhou2015coverless. Karena tidak mengalami proses penyisipan bit, citra _stego_ pada CIS bebas dari jejak modifikasi statistik yang menjadi sasaran algoritma steganalisis konvensional.
 
-Paradigma CIS terbagi ke dalam dua pendekatan utama. Pendekatan pertama adalah CIS berbasis pencarian (_retrieval-based_), yaitu teknik yang memetakan segmen bit informasi rahasia ke nilai _hash_ atau fitur intrinsik dari sekumpulan citra alami yang sudah tersedia di dalam suatu basis data @zhou2015coverless. Pendekatan kedua adalah CIS berbasis pembangkitan citra (_generation-based_), yaitu teknik yang memanfaatkan model kecerdasan buatan generatif untuk mengonversi informasi rahasia menjadi representasi atribut semantik guna menyintesis citra _stego_ baru secara langsung tanpa memerlukan basis data citra penampung @liu2017coverless.
+Paradigma CIS terbagi ke dalam dua pendekatan utama. Pendekatan pertama adalah CIS berbasis pencarian (_retrieval-based_), yaitu teknik yang memetakan segmen bit informasi rahasia ke nilai _hash_ atau fitur intrinsik dari sekumpulan citra alami yang sudah tersedia di dalam suatu basis data @zhou2015coverless. Pendekatan kedua adalah CIS berbasis pembangkitan citra (_generation-based_), yaitu teknik yang memanfaatkan model kecerdasan buatan generatif untuk mengonversi informasi rahasia menjadi label kelas atau atribut semantik guna menyintesis citra _stego_ baru secara langsung tanpa memerlukan basis data citra penampung @liu2017coverless @cao2020coverless.
 
 == Arsitektur Dasar _Deep Learning_
 
-_Deep learning_ merupakan cabang _machine learning_ yang berfokus pada _representation learning_ bertingkat dengan menyusun beberapa lapisan pemrosesan sederhana yang bersifat nonlinier secara berurutan @lecun2015deeplearning. Berbeda dengan metode _machine learning_ konvensional yang bergantung pada rekayasa fitur manual oleh pakar domain, model _deep learning_ mempelajari hierarki fitur secara otomatis langsung dari data mentah. Lapisan awal jaringan mengekstraksi pola sederhana tingkat rendah, lalu lapisan berikutnya menggabungkan pola tersebut menjadi representasi abstrak tingkat tinggi yang relevan dengan tugas prediksi maupun pembangkitan data.
+_Deep learning_ merupakan cabang _machine learning_ berbasis _representation learning_ bertingkat yang menyusun lapisan pemrosesan nonlinier secara berurutan untuk mempelajari hierarki fitur secara otomatis langsung dari data mentah @lecun2015deeplearning. Penelitian ini memanfaatkan sejumlah arsitektur dasar _deep learning_ yang mendasari pemetaan pesan, pembangkitan citra, dan ekstraksi atribut visual.
 
-Secara komputasional, _deep neural network_ tersusun atas _input layer_, sejumlah _hidden layers_, dan _output layer_ yang saling terhubung melalui bobot serta bias yang dapat dipelajari @lecun2015deeplearning. Pada tahap _forward propagation_, setiap neuron mengombinasikan masukan secara linier berdasarkan bobotnya dan meneruskannya melalui fungsi aktivasi nonlinier, seperti _Rectified Linear Unit_ (ReLU) atau fungsi _sigmoid_, agar jaringan mampu memodelkan hubungan kompleks antarvariabel. Selisih antara keluaran prediksi jaringan dan nilai target sebenarnya diukur menggunakan _loss function_.
-
-=== _Convolutional Neural Network_ (CNN), VGG-16, ResNet, dan U-Net
+=== _Convolutional Neural Network_ (CNN), VGG, ResNet, dan U-Net
 
 _Convolutional Neural Network_ (CNN) merupakan _artificial neural network_ yang dirancang untuk memproses data berstruktur _grid_ spasial seperti citra melalui operasi konvolusi, _pooling_, dan aktivasi nonlinier guna mengekstraksi hierarki fitur visual dari tepi tingkat rendah hingga representasi objek tingkat tinggi. Perkembangan arsitektur CNN memunculkan sejumlah desain yang menjadi dasar model pengenalan visual maupun model generatif modern.
 
-Desain VGG-16 @simonyan2015vgg memperkenalkan pola arsitektur jaringan konvolusi yang dalam dengan menumpuk _filter_ konvolusi seragam berukuran $3 times 3$ secara berurutan. Struktur berurutan ini mampu menangkap pola fitur spasial secara efektif, tetapi penambahan kedalaman lapisan memicu degradasi akurasi akibat kesulitan dalam optimasi gradien. Permasalahan degradasi dan _vanishing gradient_ tersebut diatasi oleh _Residual Network_ (ResNet) @he2016resnet melalui _residual learning_ menggunakan _skip-connection_. Mekanisme _skip-connection_ meneruskan masukan dengan melompati satu atau beberapa blok konvolusi sehingga jaringan hanya mempelajari fungsi residualnya.
+Arsitektur VGG @simonyan2015vgg memperkenalkan pola jaringan konvolusi yang dalam dengan menumpuk _filter_ konvolusi seragam berukuran $3 times 3$ secara berurutan. Struktur berurutan ini mampu menangkap pola fitur spasial secara efektif, tetapi penambahan kedalaman lapisan memicu degradasi akurasi akibat kesulitan dalam optimasi gradien. Permasalahan degradasi dan _vanishing gradient_ tersebut diatasi oleh _Residual Network_ (ResNet) @he2016resnet melalui _residual learning_ menggunakan _skip-connection_. Mekanisme _skip-connection_ meneruskan masukan dengan melompati satu atau beberapa blok konvolusi sehingga jaringan hanya mempelajari fungsi residualnya.
 
 Pada ranah pembangkitan citra, arsitektur U-Net @ronneberger2015unet memperkenalkan struktur CNN simetris berbentuk _encoder-decoder_ yang awalnya dikembangkan untuk segmentasi citra. _Encoder_ menurunkan resolusi spasial untuk menangkap konteks semantik, sedangkan _decoder_ memulihkan resolusi spasial secara bertahap. Pada U-Net, _skip-connection_ menghubungkan peta fitur dari _encoder_ langsung ke _decoder_ melewati berbagai level resolusi agar detail spasial beresolusi tinggi tetap terjaga.
 
@@ -136,13 +134,9 @@ _Counterfeit-V2.5_ @gsdf2023counterfeit merupakan model LDM domain ilustrasi ani
 
 _AnyLoRA_ @lykon2023anylora merupakan _checkpoint_ LDM domain ilustrasi anime berbasis _Stable Diffusion_ 1.5 yang dirancang dengan gaya ilustrasi netral agar fleksibel untuk berbagai variasi karakter dan atribut. Dokumentasi resminya secara eksplisit menganjurkan penggunaan _prompt_ berbasis _tag_ bergaya _booru_ yang dipisah koma beserta pengaturan _Clip Skip_ 2, sehingga sesuai dengan format deretan _tag_ atribut wajah pada sistem yang diusulkan.
 
-== _Multi-Label Image Classification_ (_Auto-Tagging_)
-
-Dalam _computer vision_, klasifikasi citra (_image classification_) merupakan tugas fundamental agar data visual dapat dipahami dan dianalisis secara otomatis. Salah satu varian dari klasifikasi citra adalah _multi-label image classification_, yang memungkinkan penetapan lebih dari satu label atau _tag_ secara bersamaan untuk mendeskripsikan sebuah citra. Pendekatan ini menjadi dasar bagi model ekstraksi atribut visual karakter anime (_auto-tagger_) untuk mengenali beberapa atribut wajah sekaligus dalam satu citra.
-
 == Ekstraksi Atribut Visual Karakter Anime (_Auto-Tagging_)
 
-Berbagai model _multi-label image classification_ telah dikembangkan secara khusus untuk domain ilustrasi karakter anime, mulai dari arsitektur CNN generasi awal hingga arsitektur visi komputer modern.
+Dalam _computer vision_, _multi-label image classification_ memungkinkan penetapan lebih dari satu label atau _tag_ secara bersamaan untuk mendeskripsikan sebuah citra. Pendekatan ini menjadi dasar bagi model ekstraksi atribut visual karakter anime (_auto-tagger_) untuk mengenali beberapa atribut wajah sekaligus dalam satu citra, yang telah berkembang dari arsitektur CNN generasi awal hingga arsitektur visi komputer modern.
 
 === _Dataset_ Danbooru dan _Tag_ Anime Danbooru
 
@@ -202,37 +196,13 @@ $ "F1-Score" = (2 times "Precision" times "Recall") / ("Precision" + "Recall") $
 
 === Kejelasan Citra (_Image Clarity_)
 
-Metrik kejelasan citra (_image clarity_) tanpa referensi digunakan untuk mengukur ketajaman tepi, kontras, serta kejernihan struktur visual citra tanpa memerlukan citra referensi pembanding. Beberapa metrik kejelasan citra tanpa referensi yang digunakan pada evaluasi kualitas citra CIS @cao2020coverless @rehman2024coverless meliputi:
-
-==== _Tenengrad Gradient Function_
-
-Metrik ini mengukur ketajaman tepi citra dengan mengekstraksi gradien horizontal $G_x (x, y)$ dan vertikal $G_y (x, y)$ menggunakan operator konvolusi Sobel sebagaimana dirumuskan pada @eq-tenengrad.
+Metrik kejelasan citra (_image clarity_) tanpa referensi digunakan untuk mengukur ketajaman tepi, kontras, serta kejernihan struktur visual citra tanpa memerlukan citra referensi pembanding @cao2020coverless @rehman2024coverless. Dua metrik utama yang banyak digunakan untuk mengevaluasi ketajaman citra sintetis CIS adalah _Tenengrad Gradient Function_ dan _Vollath Function_. _Tenengrad Gradient Function_ mengukur ketajaman tepi melalui gradien horizontal $G_x (x, y)$ dan vertikal $G_y (x, y)$ hasil operator Sobel seperti pada @eq-tenengrad, sedangkan _Vollath Function_ mengukur ketajaman fokus berbasis autokorelasi piksel tetangga yang lebih tahan terhadap derau sebagaimana dirumuskan pada @eq-vollath.
 
 $ D_"Tenengrad" = sum_x sum_y (G_x (x, y)^2 + G_y (x, y)^2) $ <eq-tenengrad>
 
-==== _Variance Function_
-
-Metrik ini mengukur variasi tingkat keabuan citra $I(x, y)$ terhadap rata-rata intensitas piksel $mu$ seperti pada @eq-variance. Semakin jelas citra, semakin teratur distribusi intensitasnya.
-
-$ D_"Variance" = sum_x sum_y (I(x, y) - mu)^2 $ <eq-variance>
-
-==== _Vollath Function_
-
-Metrik ini mengukur ketajaman fokus citra berbasis autokorelasi piksel tetangga yang lebih kuat terhadap keberadaan derau dibandingkan fungsi varians biasa, sebagaimana ditunjukkan pada @eq-vollath.
-
 $ D_"Vollath" = sum_x sum_y I(x, y) dot I(x + 1, y) - sum_x sum_y I(x, y) dot I(x + 2, y) $ <eq-vollath>
 
-==== _Sum of Modulus of gray Difference_ (SMD) dan _Entropy Function_
-
-SMD mengukur kejelasan citra berdasarkan akumulasi selisih intensitas piksel yang berdekatan (komponen frekuensi tinggi) seperti dirumuskan pada @eq-smd, sedangkan _Entropy_ ($H$) mengukur keragaman informasi distribusi probabilitas keabuan $p_i$ pada 256 tingkat intensitas sebagaimana dinyatakan pada @eq-entropy.
-
-$ D_"SMD" = sum_x sum_y (|I(x, y) - I(x, y - 1)| + |I(x, y) - I(x + 1, y)|) $ <eq-smd>
-
-$ H = - sum_(i=0)^(255) p_i log_2 p_i $ <eq-entropy>
-
-==== _Edge Density_, _Median Absolute Deviation_, dan _Local Standard Deviation_
-
-Ketiga metrik tanpa referensi ini mengevaluasi ketajaman tepi serta variasi kontras lokal pada citra tanpa memerlukan citra pembanding @rehman2024coverless. _Edge Density_ mengukur kerapatan piksel tepi yang mencerminkan ketegasan garis ilustrasi, sedangkan _Median Absolute Deviation_ dan _Local Standard Deviation_ mengukur sebaran intensitas dan ketajaman kontras lokal citra.
+Selain kedua metrik tersebut, evaluasi kejelasan citra pada literatur acuan juga mencakup _Variance Function_ (sebaran kontras intensitas piksel terhadap rata-rata), _Sum of Modulus of gray Difference_ (SMD, akumulasi selisih intensitas piksel bertetangga), dan _Entropy_ (keragaman distribusi intensitas keabuan) @cao2020coverless, serta _Edge Density_, _Median Absolute Deviation_, dan _Local Standard Deviation_ untuk mengukur kerapatan tepi dan variasi kontras lokal @rehman2024coverless.
 
 === Ketahanan (_Robustness_)
 
