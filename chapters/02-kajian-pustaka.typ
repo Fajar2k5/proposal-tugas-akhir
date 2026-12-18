@@ -152,7 +152,7 @@ _Illustration2Vec_ @saito2015i2v adalah model CNN _pretrained_ yang mengadopsi k
 
 Model _auto-tagger multi-label_ modern pada domain ilustrasi anime dilatih menggunakan jutaan citra beranotasi puluhan ribu _tag_ dari _dataset_ Danbooru dan menghasilkan skor probabilitas untuk setiap _tag_, yang nilai ambang batasnya (_threshold_) dapat disesuaikan. Penelitian ini memanfaatkan sebuah model _auto-tagger_ Danbooru _open-weight_ generasi terbaru sebagai pengganti _Illustration2Vec_, yakni _PixAI Tagger v1.0_.
 
-_PixAI Tagger v1.0_ @pixai2026tagger merupakan model _auto-tagger_ domain ilustrasi anime _open-weight_ yang dibangun menggunakan _backbone_ SAM3 berbasis _Vision Transformer_ dengan sekitar 486,3 juta parameter. Model ini memproses citra pada resolusi masukan hingga $1008 times 1008$ piksel (dengan penyesuaian ukuran dan _padding_ yang menjaga rasio aspek) serta mendukung cakupan kosakata hingga 30.877 _tag_ Danbooru pada enam kategori (_general_, _character_, _style_, _copyright_, _meta_, dan _rating_). Cakupan _tag_ yang sangat luas serta arsitektur berbasis _Vision Transformer_ tersebut menjadikannya ekstraktor yang jauh lebih modern dan representatif dibandingkan _Illustration2Vec_ (VGG-11 dengan 512 _general tags_).
+_PixAI Tagger v1.0_ @pixai2026tagger merupakan model _auto-tagger_ domain ilustrasi anime _open-weight_ yang dibangun menggunakan arsitektur _Vision Transformer_ dengan sekitar 486,3 juta parameter. Model ini memproses citra pada resolusi masukan hingga $1008 times 1008$ piksel (dengan penyesuaian ukuran dan _padding_ yang menjaga rasio aspek) serta mendukung cakupan kosakata hingga 30.877 _tag_ Danbooru pada enam kategori (_general_, _character_, _style_, _copyright_, _meta_, dan _rating_). Cakupan _tag_ yang sangat luas serta arsitektur berbasis _Vision Transformer_ tersebut menjadikannya ekstraktor yang jauh lebih modern dan representatif dibandingkan _Illustration2Vec_ (VGG-11 dengan 512 _general tags_).
 
 == Metrik Evaluasi Sistem _Coverless Image Steganography_
 
@@ -170,7 +170,7 @@ $ N >= ceil(sqrt(C / B_"char")) $ <eq-grid-size>
 
 === Akurasi Ekstraksi Atribut (_Precision_, _Recall_, dan _F1-Score_)
 
-Akurasi klasifikasi _multi-label_ atribut visual dievaluasi menggunakan _Precision_, _Recall_, dan _F1-Score_ berdasarkan jumlah prediksi benar positif (_True Positive_, $"TP"$), positif palsu (_False Positive_, $"FP"$), serta negatif palsu (_False Negative_, $"FN"$). _Precision_ mengukur ketepatan atribut yang diprediksi hadir sebagaimana dirumuskan pada @eq-precision, sedangkan _Recall_ mengukur proporsi atribut target yang berhasil terdeteksi sebagaimana dinyatakan pada @eq-recall.
+Akurasi klasifikasi _multi-label_ atribut visual dievaluasi menggunakan _Precision_, _Recall_, dan _F1-Score_ berdasarkan jumlah prediksi benar positif (_True Positive_, $"TP"$), positif palsu (_False Positive_, $"FP"$), serta negatif palsu (_False Negative_, $"FN"$). _Precision_ mengukur ketepatan atribut yang diprediksi sebagaimana dirumuskan pada @eq-precision, sedangkan _Recall_ mengukur proporsi atribut target yang berhasil terdeteksi sebagaimana dinyatakan pada @eq-recall.
 
 $ "Precision" = "TP" / ("TP" + "FP") $ <eq-precision>
 
