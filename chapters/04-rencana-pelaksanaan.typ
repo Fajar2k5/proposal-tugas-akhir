@@ -4,7 +4,7 @@
 
 == Jadwal
 
-Pelaksanaan tugas akhir direncanakan berlangsung selama 26 minggu, dimulai pada minggu ketiga Januari hingga minggu keempat Juli, yang terbagi ke dalam tahapan teknis sesuai metodologi pada Subbab I.5 serta penyusunan laporan akhir dan persiapan sidang. Alokasi waktu terbesar diberikan pada tahap pelatihan LSTM dan kalibrasi _auto-tagger_, integrasi modul LDM beserta _post-verification_, serta pengujian ketahanan serangan karena tahapan tersebut memiliki tingkat iterasi dan potensi kegagalan tertinggi. Rincian jadwal pengerjaan disajikan pada @tab-jadwal-1 untuk periode Januari hingga April dan @tab-jadwal-2 untuk periode Mei hingga Juli.
+Pelaksanaan tugas akhir direncanakan berlangsung selama 26 minggu, dimulai pada minggu ketiga Januari hingga minggu keempat Juli, yang terbagi ke dalam tahapan teknis sesuai metodologi pada Subbab I.5 serta penyusunan laporan akhir dan persiapan sidang. Rincian jadwal pengerjaan disajikan pada @tab-jadwal-1 untuk periode Januari hingga April dan @tab-jadwal-2 untuk periode Mei hingga Juli.
 
 #figure(
   {
