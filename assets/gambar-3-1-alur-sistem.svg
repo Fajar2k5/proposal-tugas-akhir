@@ -7,7 +7,7 @@
       text { font-family: "Nimbus Roman", serif; font-size: 16.5px; fill: #111111; text-anchor: middle; }
       .it { font-style: italic; }
       .lbl { font-family: "Nimbus Roman", serif; font-size: 16px; font-weight: bold; fill: #111111; text-anchor: start; }
-      .group { fill: #fafafa; stroke: #444444; stroke-width: 1.4; stroke-dasharray: 7,4; rx: 6; ry: 6; }
+      .group { fill: none; stroke: #444444; stroke-width: 1.4; stroke-dasharray: 7,4; }
       .box { fill: #ffffff; stroke: #111111; stroke-width: 1.4; }
       .conn { fill: none; stroke: #111111; stroke-width: 1.4; marker-end: url(#arrow); }
     </style>
