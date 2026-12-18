@@ -1,90 +1,101 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 840 246" width="840" height="246" font-family="Nimbus Roman">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 840 272" width="840" height="272" font-family="Nimbus Roman">
   <defs>
     <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
       <path d="M 0 1 L 9 5 L 0 9 z" fill="#ffffff" stroke="#111111" stroke-width="1.2"/>
     </marker>
     <style>
-      text { font-family: "Nimbus Roman", serif; font-size: 13.5px; fill: #111111; text-anchor: middle; }
+      text { font-family: "Nimbus Roman", serif; font-size: 16.5px; fill: #111111; text-anchor: middle; }
       .it { font-style: italic; }
-      .box { fill: #ffffff; stroke: #111111; stroke-width: 1.3; }
-      .conn { fill: none; stroke: #111111; stroke-width: 1.3; marker-end: url(#arrow); }
+      .lbl { font-family: "Nimbus Roman", serif; font-size: 16px; font-weight: bold; fill: #111111; text-anchor: start; }
+      .group { fill: #fafafa; stroke: #444444; stroke-width: 1.4; stroke-dasharray: 7,4; rx: 6; ry: 6; }
+      .box { fill: #ffffff; stroke: #111111; stroke-width: 1.4; }
+      .conn { fill: none; stroke: #111111; stroke-width: 1.4; marker-end: url(#arrow); }
     </style>
   </defs>
 
+  <!-- GROUP BOXES (DASHED) -->
+  <!-- Embedding / Sisi Pengirim -->
+  <rect x="4" y="4" width="832" height="116" class="group"/>
+  <text x="16" y="23" class="lbl">Sisi Pengirim (<tspan class="it">Embedding</tspan>)</text>
+
+  <!-- Extraction / Sisi Penerima -->
+  <rect x="4" y="150" width="664" height="116" class="group"/>
+  <text x="16" y="169" class="lbl">Sisi Penerima (<tspan class="it">Extraction</tspan>)</text>
+
   <!-- TOP ROW (Left -> Right) -->
   <!-- 1. Input Parallelogram -->
-  <polygon points="22,12 148,12 134,96 8,96" class="box"/>
-  <text x="78" y="38"><tspan class="it">Input</tspan> pesan</text>
-  <text x="78" y="57">rahasia dan</text>
-  <text x="78" y="76">kunci rahasia</text>
+  <polygon points="25,30 158,30 145,112 12,112" class="box"/>
+  <text x="85" y="55"><tspan class="it">Input</tspan> pesan</text>
+  <text x="85" y="76">rahasia &amp;</text>
+  <text x="85" y="97">kunci rahasia</text>
 
   <!-- 2. Konversi Biner -->
-  <rect x="172" y="12" width="136" height="84" class="box"/>
-  <text x="240" y="38">Konversi pesan</text>
-  <text x="240" y="57">ke deretan biner</text>
-  <text x="240" y="76">&amp; segmentasi</text>
+  <rect x="176" y="30" width="144" height="82" class="box"/>
+  <text x="248" y="55">Konversi biner</text>
+  <text x="248" y="76">&amp; segmentasi</text>
+  <text x="248" y="97">pesan rahasia</text>
 
   <!-- 3. Pemetaan LSTM & PRNG -->
-  <rect x="336" y="12" width="146" height="84" class="box"/>
-  <text x="409" y="38">Pemetaan biner ke</text>
-  <text x="409" y="57">atribut wajah oleh</text>
-  <text x="409" y="76">LSTM &amp; PRNG</text>
+  <rect x="344" y="30" width="148" height="82" class="box"/>
+  <text x="418" y="55">Pemetaan biner</text>
+  <text x="418" y="76">ke atribut oleh</text>
+  <text x="418" y="97">LSTM &amp; PRNG</text>
 
   <!-- 4. Pembangkitan LDM & Post-Verification -->
-  <rect x="510" y="12" width="146" height="84" class="box"/>
-  <text x="583" y="38">Pembangkitan LDM</text>
-  <text x="583" y="57">&amp; <tspan class="it">post-verification</tspan></text>
-  <text x="583" y="76">(<tspan class="it">auto-tagger</tspan>)</text>
+  <rect x="516" y="30" width="144" height="82" class="box"/>
+  <text x="588" y="55">Pembangkitan</text>
+  <text x="588" y="76">LDM &amp; verifikasi</text>
+  <text x="588" y="97">(<tspan class="it">auto-tagger</tspan>)</text>
 
   <!-- 5. Penyusunan & Pengacakan Grid -->
-  <rect x="684" y="12" width="146" height="84" class="box"/>
-  <text x="757" y="38">Penyusunan &amp;</text>
-  <text x="757" y="57">pengacakan <tspan class="it">grid</tspan></text>
-  <text x="757" y="76">citra <tspan class="it">stego</tspan> PRNG</text>
+  <rect x="684" y="30" width="144" height="82" class="box"/>
+  <text x="756" y="55">Penyusunan &amp;</text>
+  <text x="756" y="76">pengacakan <tspan class="it">grid</tspan></text>
+  <text x="756" y="97">oleh PRNG</text>
 
   <!-- BOTTOM ROW (Right -> Left) -->
-  <!-- 6. Transmisi -->
-  <rect x="684" y="148" width="146" height="84" class="box"/>
-  <text x="757" y="174">Transmisi citra</text>
-  <text x="757" y="193"><tspan class="it">stego</tspan> melalui</text>
-  <text x="757" y="212">saluran publik</text>
+  <!-- 6. Transmisi (outside dashed boxes) -->
+  <rect x="684" y="176" width="144" height="82" class="box"/>
+  <text x="756" y="201">Transmisi citra</text>
+  <text x="756" y="222"><tspan class="it">stego</tspan> melalui</text>
+  <text x="756" y="243">saluran publik</text>
 
   <!-- 7. Pemotongan & Pemulihan Grid -->
-  <rect x="510" y="148" width="146" height="84" class="box"/>
-  <text x="583" y="174">Pemotongan &amp;</text>
-  <text x="583" y="193">pemulihan urutan</text>
-  <text x="583" y="212"><tspan class="it">grid</tspan> oleh PRNG</text>
+  <rect x="516" y="176" width="144" height="82" class="box"/>
+  <text x="588" y="201">Pemotongan &amp;</text>
+  <text x="588" y="222">pemulihan <tspan class="it">grid</tspan></text>
+  <text x="588" y="243">oleh PRNG</text>
 
   <!-- 8. Ekstraksi Auto-Tagger -->
-  <rect x="336" y="148" width="146" height="84" class="box"/>
-  <text x="409" y="174">Ekstraksi <tspan class="it">tag</tspan></text>
-  <text x="409" y="193">atribut wajah</text>
-  <text x="409" y="212">oleh <tspan class="it">auto-tagger</tspan></text>
+  <rect x="344" y="176" width="148" height="82" class="box"/>
+  <text x="418" y="201">Ekstraksi <tspan class="it">tag</tspan></text>
+  <text x="418" y="222">atribut wajah</text>
+  <text x="418" y="243">(<tspan class="it">auto-tagger</tspan>)</text>
 
   <!-- 9. Dekode LSTM & PRNG -->
-  <rect x="172" y="148" width="136" height="84" class="box"/>
-  <text x="240" y="174">Dekode atribut</text>
-  <text x="240" y="193">ke deretan biner</text>
-  <text x="240" y="212">LSTM &amp; PRNG</text>
+  <rect x="176" y="176" width="144" height="82" class="box"/>
+  <text x="248" y="201">Dekode atribut</text>
+  <text x="248" y="222">ke biner oleh</text>
+  <text x="248" y="243">LSTM &amp; PRNG</text>
 
   <!-- 10. Output Parallelogram -->
-  <polygon points="22,148 148,148 134,232 8,232" class="box"/>
-  <text x="78" y="174"><tspan class="it">Output</tspan> berupa</text>
-  <text x="78" y="193">pesan rahasia</text>
-  <text x="78" y="212">terpulihkan</text>
+  <polygon points="25,176 158,176 145,258 12,258" class="box"/>
+  <text x="85" y="201"><tspan class="it">Output</tspan> pesan</text>
+  <text x="85" y="222">rahasia yang</text>
+  <text x="85" y="243">terpulihkan</text>
 
   <!-- ARROWS TOP (L -> R) -->
-  <line x1="143" y1="54" x2="170" y2="54" class="conn"/>
-  <line x1="308" y1="54" x2="334" y2="54" class="conn"/>
-  <line x1="482" y1="54" x2="508" y2="54" class="conn"/>
-  <line x1="656" y1="54" x2="682" y2="54" class="conn"/>
+  <line x1="152" y1="71" x2="174" y2="71" class="conn"/>
+  <line x1="320" y1="71" x2="342" y2="71" class="conn"/>
+  <line x1="492" y1="71" x2="514" y2="71" class="conn"/>
+  <line x1="660" y1="71" x2="682" y2="71" class="conn"/>
 
   <!-- ARROW VERTICAL (5 -> 6) -->
-  <line x1="757" y1="96" x2="757" y2="146" class="conn"/>
+  <line x1="756" y1="112" x2="756" y2="174" class="conn"/>
 
   <!-- ARROWS BOTTOM (R -> L) -->
-  <line x1="684" y1="190" x2="658" y2="190" class="conn"/>
-  <line x1="510" y1="190" x2="484" y2="190" class="conn"/>
-  <line x1="336" y1="190" x2="310" y2="190" class="conn"/>
-  <line x1="172" y1="190" x2="143" y2="190" class="conn"/>
+  <line x1="684" y1="217" x2="662" y2="217" class="conn"/>
+  <line x1="516" y1="217" x2="494" y2="217" class="conn"/>
+  <line x1="344" y1="217" x2="322" y2="217" class="conn"/>
+  <line x1="176" y1="217" x2="153" y2="217" class="conn"/>
 </svg>
