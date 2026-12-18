@@ -344,7 +344,7 @@
           Bandung, #date\
           Mengetahui,\
           Pembimbing,
-          #v(2.6cm)
+          #v(3.5cm)
           #underline(advisor1)\
           NIP. #nip1
         ]

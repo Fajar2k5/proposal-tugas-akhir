@@ -49,8 +49,8 @@
       [_Carrier Image_], [Citra pembawa atau citra sampul yang dimodifikasi pada steganografi konvensional untuk menyisipkan pesan.],
       [_Clean Channel_], [Kondisi saluran transmisi ideal tanpa gangguan pemrosesan citra, derau, maupun serangan geometri.],
       [_Cross-Attention_], [Mekanisme _attention_ yang menyesuaikan fitur spasial citra dengan representasi token teks atau _tag_ atribut.],
-      [_Denoising_], [Proses pembalikan derau/_noise_ secara bertahap pada model difusi untuk merekonstruksi citra bersih.],
-      [_Mode Collapse_], [Kegagalan model generatif tipe GAN yang hanya menghasilkan variasi citra yang terbatas atau seragam.],
+      [_Denoising_], [Proses pembalikan _noise_ secara bertahap pada model difusi untuk merekonstruksi citra bersih.],
+      [_Mode Collapse_], [Kegagalan model generatif yang hanya menghasilkan variasi citra yang terbatas atau seragam.],
       [_Stego Image_], [Citra yang membawa informasi rahasia dan ditransmisikan melalui saluran komunikasi publik.],
     )
   ],
